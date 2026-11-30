@@ -1,0 +1,76 @@
+{
+  "min_markets_per_half": 20,
+  "wallets_total": 2480080,
+  "wallets_eligible": 320012,
+  "share_eligible": 0.12903293442147026,
+  "event_split": {
+    "n_wallets": 320012,
+    "spearman": 0.07495018823573585,
+    "spearman_ci": [
+      0.07141128127533736,
+      0.07896445543443305
+    ],
+    "perm_null_p975": 0.0035378858725740167,
+    "perm_null_max": 0.006481599670062903,
+    "perm_p_value": 0.000999000999000999,
+    "share_profitable_b_given_top_decile_a": 0.3886007124554715,
+    "share_profitable_b_overall": 0.37394222716648123,
+    "share_top_decile_b_given_top_decile_a": 0.2083307293294169
+  },
+  "event_split_no_market_makers": {
+    "n_wallets": 304120,
+    "spearman": 0.06755285523599061,
+    "spearman_ci": [
+      0.06365037899584575,
+      0.0714624689059278
+    ],
+    "perm_null_p975": 0.003476253830714761,
+    "perm_null_max": 0.005893442849667045,
+    "perm_p_value": 0.000999000999000999,
+    "share_profitable_b_given_top_decile_a": 0.37981717742996185,
+    "share_profitable_b_overall": 0.36760489280547154,
+    "share_top_decile_b_given_top_decile_a": 0.20225568854399578
+  },
+  "event_split_market_makers_only": {
+    "n_wallets": 15892,
+    "spearman": 0.24169955148603717,
+    "spearman_ci": [
+      0.2251345032633764,
+      0.26043303973150705
+    ],
+    "perm_null_p975": 0.01604106481417277,
+    "perm_null_max": 0.029541602964708313,
+    "perm_p_value": 0.000999000999000999,
+    "share_profitable_b_given_top_decile_a": 0.6345911949685534,
+    "share_profitable_b_overall": 0.4952177196073496,
+    "share_top_decile_b_given_top_decile_a": 0.3635220125786163
+  },
+  "event_split_no_fee_markets": {
+    "n_wallets": 277910,
+    "spearman": 0.07616620126420233,
+    "spearman_ci": [
+      0.0720951309420763,
+      0.08045285611063813
+    ],
+    "perm_null_p975": 0.0035531640289247334,
+    "perm_null_max": 0.0053085701749308895,
+    "perm_p_value": 0.000999000999000999,
+    "share_profitable_b_given_top_decile_a": 0.39563167932064336,
+    "share_profitable_b_overall": 0.3840919722212227,
+    "share_top_decile_b_given_top_decile_a": 0.20844877838149042
+  },
+  "chronological_split": {
+    "n_wallets": 365539,
+    "spearman": 0.0889695723845894,
+    "spearman_ci": [
+      0.08522091921661365,
+      0.0929756926530094
+    ],
+    "perm_null_p975": 0.0032244962905262544,
+    "perm_null_max": 0.004757125709707084,
+    "perm_p_value": 0.000999000999000999,
+    "share_profitable_b_given_top_decile_a": 0.3125512939760354,
+    "share_profitable_b_overall": 0.3231967040452592,
+    "share_top_decile_b_given_top_decile_a": 0.18843355036384526
+  }
+}

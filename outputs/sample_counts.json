@@ -1,0 +1,19 @@
+{
+  "snapshots": 235878,
+  "markets": 166010,
+  "events": 69799,
+  "by_horizon": {
+    "1d": 61046,
+    "1h": 135990,
+    "30d": 9524,
+    "7d": 29318
+  },
+  "by_split": {
+    "purged": 2775,
+    "test": 49972,
+    "train": 145060,
+    "val": 38071
+  },
+  "first_snapshot": "2023-01-26",
+  "last_close": "2026-03-29"
+}

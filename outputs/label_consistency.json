@@ -1,0 +1,63 @@
+{
+  "what": "share of sample markets whose LLM topic maps onto the platform-derived coarse category in the trade census (7 classes). The model never saw the platform's tags. This is a consistency check, not human validation.",
+  "units_labelled": 18572,
+  "models": [
+    "claude-haiku (in-session batches, 2026-11-28)"
+  ],
+  "sample_markets": 166010,
+  "sample_markets_unlabelled": 0,
+  "sample_markets_other": 310,
+  "markets_compared": 165700,
+  "agreement": 0.9775799637899819,
+  "by_category": {
+    "sports": {
+      "n": 61371,
+      "agreement": 0.9989408678366003
+    },
+    "crypto_prices": {
+      "n": 41826,
+      "agreement": 0.9989719313345766
+    },
+    "esports": {
+      "n": 15967,
+      "agreement": 0.9998121124819941
+    },
+    "weather_climate": {
+      "n": 13353,
+      "agreement": 0.9892907960757882
+    },
+    "economy_markets": {
+      "n": 9515,
+      "agreement": 0.9164477141355754
+    },
+    "culture_media": {
+      "n": 9399,
+      "agreement": 0.8138099797850835
+    },
+    "us_politics": {
+      "n": 5333,
+      "agreement": 0.9311831989499344
+    },
+    "world_politics": {
+      "n": 2748,
+      "agreement": 0.9916302765647744
+    },
+    "us_elections": {
+      "n": 2038,
+      "agreement": 0.9759568204121688
+    },
+    "geopolitics": {
+      "n": 1908,
+      "agreement": 0.9785115303983228
+    },
+    "tech_science": {
+      "n": 1470,
+      "agreement": 0.7850340136054422
+    },
+    "crypto_industry": {
+      "n": 772,
+      "agreement": 0.844559585492228
+    }
+  },
+  "human_validation": "pending human validation"
+}

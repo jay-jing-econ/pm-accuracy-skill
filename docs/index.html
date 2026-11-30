@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market accuracy and trader skill on Polymarket</title>
+<meta name="description" content="How accurate are prediction-market prices, and can we tell early which traders are skilled? 588 million Polymarket trades, time-split validation.">
+<style>
+:root{
+  color-scheme:light;
+  --page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;
+  --grid:#e1e0d9;--axis:#c3c2b7;--border:rgba(11,11,11,.10);
+  --s1:#2a78d6;--s1-soft:#b7d3f6;--ref:#b9b7ae;--wash:rgba(42,120,214,.10);
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme:dark;
+    --page:#0d0d0d;--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#898781;
+    --grid:#2c2c2a;--axis:#383835;--border:rgba(255,255,255,.10);
+    --s1:#3987e5;--s1-soft:#184f95;--ref:#5a5954;--wash:rgba(57,135,229,.14);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1120px;margin:0 auto;padding:0 16px 72px}
+section,footer{max-width:860px;margin-left:auto;margin-right:auto}
+h1{font-size:clamp(28px,5.4vw,44px);line-height:1.12;margin:10px 0 14px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(20px,3.4vw,26px);line-height:1.25;margin:0 0 8px;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:17px;line-height:1.35;margin:0 0 4px;text-wrap:balance}
+p{margin:0 0 12px;color:var(--ink2)}
+p strong,li strong{color:var(--ink)}
+a{color:inherit}
+.eyebrow{font-size:13px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin:0}
+header{padding:32px 0 8px;display:grid;grid-template-columns:minmax(0,1fr);gap:4px 32px;grid-template-areas:"text" "chart" "tiles";max-width:860px;margin:0 auto}
+.hero-text{grid-area:text}.hero-card{grid-area:chart;margin:8px 0}.tiles{grid-area:tiles}
+@media (min-width:980px){header{max-width:none;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);grid-template-areas:"text chart" "tiles chart";align-items:start;padding-top:44px}.hero-text{align-self:end}.tiles{grid-template-columns:repeat(2,1fr)!important;margin-top:8px!important}}
+.lede{font-size:18px;max-width:64ch}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 20px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.tile .v{font-size:28px;font-weight:650;line-height:1.1;letter-spacing:-.01em}
+.tile .l{font-size:13px;color:var(--ink2);margin-top:6px;line-height:1.35}
+.tile .n{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.35}
+section{margin-top:56px}
+footer{margin-top:56px}
+.part{font-size:13px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin:0 0 6px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 16px 10px;margin:14px 0}
+.card .sub{font-size:13.5px;color:var(--ink2);margin:0 0 8px}
+.chart{width:100%;position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 0}
+.filters label{font-size:13px;color:var(--ink2);display:flex;gap:6px;align-items:center}
+select{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--axis);border-radius:8px;padding:6px 8px;max-width:100%}
+.seg{display:inline-flex;border:1px solid var(--axis);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:14px;padding:6px 12px;border:0;background:var(--surface);color:var(--ink2);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--ink2);margin:2px 0 6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid var(--s1);vertical-align:middle;margin-right:6px}
+.legend i.ref{border-color:var(--ref)}
+.legend i.diag{border-color:var(--axis);border-top-width:1px}
+details{margin:6px 0 4px;font-size:13px;color:var(--ink2)}
+summary{cursor:pointer;color:var(--muted);padding:4px 0}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin:6px 0 8px;min-width:100%}
+th,td{text-align:right;padding:4px 10px 4px 0;border-bottom:1px solid var(--grid);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500}
+.note{font-size:13.5px;color:var(--ink2)}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0}
+.kv div{font-size:13.5px;color:var(--ink2);border-top:1px solid var(--grid);padding-top:8px}
+.kv b{display:block;font-size:20px;color:var(--ink);font-weight:650}
+ul{padding-left:20px;margin:0 0 12px;color:var(--ink2)}
+li{margin:0 0 6px}
+#tip{position:fixed;z-index:10;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12.5px;line-height:1.4;padding:7px 9px;border-radius:7px;max-width:260px;opacity:0;transition:opacity .08s}
+#tip b{display:block;font-size:13.5px}
+.hit{fill:transparent;outline:none;cursor:default}
+.hit:focus-visible{stroke:var(--ink);stroke-width:1.5}
+footer{margin-top:56px;font-size:13px;color:var(--muted);border-top:1px solid var(--grid);padding-top:14px}
+svg text{font:12px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--muted)}
+svg text.lab{fill:var(--ink2);font-size:13px}
+svg text.val{fill:var(--ink);font-size:12.5px;font-variant-numeric:tabular-nums}
+svg text.halo{paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round}
+svg text.sm{font-size:11px}
+@media (max-width:640px){
+  .tiles{grid-template-columns:repeat(2,1fr)}
+  .kv{grid-template-columns:1fr}
+  header{padding-top:24px}
+  .lede{font-size:16px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="hero-text">
+  <p class="eyebrow" id="eyebrow">Polymarket · 2022–2026</p>
+  <h1 id="h1">Prediction-market prices are hard to beat. Traders are easier to read.</h1>
+  <p class="lede" id="lede">Loading results…</p>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div class="card hero-card">
+    <h3 id="hero-title">When the market says 70%, it happens about 70% of the time</h3>
+    <p class="sub" id="hero-sub"></p>
+    <div class="legend"><span><i></i>Market prices, grouped by price level</span><span><i class="diag"></i>Perfect calibration</span></div>
+    <div class="chart" id="hero-chart"></div>
+    <details><summary>View as table</summary><div class="tablewrap" id="hero-table"></div></details>
+  </div>
+</header>
+
+<section>
+  <p class="part">Part 1 · Market accuracy</p>
+  <h2>Prices are well calibrated in every topic; open-ended “will it happen” questions lean slightly too high</h2>
+  <p id="p1-text"></p>
+  <div class="filters">
+    <label>Topic <select id="f-topic"></select></label>
+    <label>Price taken <select id="f-hz"></select></label>
+  </div>
+  <div class="card">
+    <h3 id="cal-title"></h3>
+    <p class="sub" id="cal-sub"></p>
+    <div class="legend" id="cal-legend"></div>
+    <div class="chart" id="cal-chart"></div>
+    <details><summary>View as table</summary><div class="tablewrap" id="cal-table"></div></details>
+  </div>
+  <div class="card">
+    <h3>Sports prices are the least certain; no topic is badly miscalibrated</h3>
+    <p class="sub" id="brier-sub"></p>
+    <div class="filters" style="margin:0 0 10px"><div class="seg" id="f-metric" role="group" aria-label="Metric">
+      <button data-v="brier" aria-pressed="true">Brier score</button><button data-v="ece" aria-pressed="false">Calibration error</button></div></div>
+    <div class="chart" id="brier-chart"></div>
+    <details><summary>View as table</summary><div class="tablewrap" id="brier-table"></div></details>
+  </div>
+</section>
+
+<section>
+  <p class="part">Part 1 · Is the gap predictable?</p>
+  <h2 id="gap-h2">A 29-feature model does not beat the price out of sample</h2>
+  <p id="gap-text"></p>
+  <div class="card">
+    <h3>Forecast error relative to the raw price, test period</h3>
+    <p class="sub" id="gap-sub"></p>
+    <div class="chart" id="gap-chart"></div>
+    <details><summary>View as table</summary><div class="tablewrap" id="gap-table"></div></details>
+  </div>
+  <p class="note" id="gap-note"></p>
+</section>
+
+<section>
+  <p class="part">Part 2 · Trader skill</p>
+  <h2 id="skill-h2">A wallet’s first ten trades say a lot about how it will do later</h2>
+  <p id="skill-text"></p>
+  <div class="kv" id="skill-kv"></div>
+  <div class="filters">
+    <div class="seg" id="f-label" role="group" aria-label="Outcome predicted">
+      <button data-v="profitable" aria-pressed="true">Profitable later</button><button data-v="top_quintile" aria-pressed="false">Top fifth by return</button></div>
+  </div>
+  <div class="card">
+    <h3 id="dec-title"></h3>
+    <p class="sub" id="dec-sub"></p>
+    <div class="chart" id="dec-chart"></div>
+    <details><summary>View as table</summary><div class="tablewrap" id="dec-table"></div></details>
+  </div>
+  <div class="card">
+    <h3 id="shap-title">How a wallet trades matters more than whether its first bets won</h3>
+    <p class="sub">Average contribution of each early-behaviour feature to the score (mean |SHAP|, LightGBM, test wallets). (+) higher values raise the score; (−) higher values lower it.</p>
+    <div class="chart" id="shap-chart"></div>
+    <details><summary>View as table</summary><div class="tablewrap" id="shap-table"></div></details>
+  </div>
+</section>
+
+<section>
+  <p class="part">Part 2 · Specialty</p>
+  <h2 id="spec-h2">Skill is mostly general, not tied to a topic</h2>
+  <p id="spec-text"></p>
+  <div class="card">
+    <h3>How well a wallet’s return in one topic predicts its return in another</h3>
+    <p class="sub">Rank correlation across wallets. The diagonal compares the same topic on two disjoint sets of events; other cells compare two topics, also on disjoint events. Blank = too few wallets.</p>
+    <div class="chart" id="heat-chart"></div>
+    <details><summary>View as table</summary><div class="tablewrap" id="heat-table"></div></details>
+  </div>
+</section>
+
+<section>
+  <p class="part">Methods</p>
+  <h2>How this was validated</h2>
+  <ul id="methods"></ul>
+  <h3 style="margin-top:18px">Limits</h3>
+  <ul id="limits"></ul>
+  <p class="note" id="repo"></p>
+</section>
+<footer id="foot"></footer>
+</main>
+<div id="tip" role="status"></div>
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const S = (tag, a = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; };
+const txt = (parent, s, a = {}) => { const e = S("text", a, parent); e.textContent = s; return e; };
+const pct = (v, d = 0) => (v * 100).toFixed(d) + "%";
+const num = v => v.toLocaleString("en-US");
+const sgn = (v, d = 4) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+const tip = $("tip");
+function showTip(ev, lines) {
+  tip.replaceChildren();
+  lines.forEach((l, i) => { const e = document.createElement(i ? "span" : "b"); e.textContent = l; tip.appendChild(e); if (i && i < lines.length - 1) tip.appendChild(document.createElement("br")); });
+  tip.style.opacity = 1;
+  const r = ev.target.getBoundingClientRect();
+  const x = ev.clientX ?? r.left + r.width / 2, y = ev.clientY ?? r.top;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, x + 12)) + "px";
+  tip.style.top = (y - h - 12 < 8 ? y + 16 : y - h - 12) + "px";
+}
+const hideTip = () => { tip.style.opacity = 0; };
+function hit(el, lines) {
+  el.setAttribute("tabindex", "0"); el.classList.add("hit");
+  el.setAttribute("aria-label", lines.join(". "));
+  el.addEventListener("pointermove", e => showTip(e, lines));
+  el.addEventListener("pointerleave", hideTip);
+  el.addEventListener("focus", e => showTip(e, lines));
+  el.addEventListener("blur", hideTip);
+}
+function table(host, head, rows) {
+  const t = document.createElement("table"), tr = t.createTHead().insertRow();
+  head.forEach(h => { const th = document.createElement("th"); th.textContent = h; tr.appendChild(th); });
+  const b = t.createTBody();
+  rows.forEach(r => { const row = b.insertRow(); r.forEach(c => { row.insertCell().textContent = c; }); });
+  host.replaceChildren(t);
+}
+function frame(host, h) {
+  const w = Math.max(280, host.clientWidth);
+  host.replaceChildren();
+  return { svg: S("svg", { viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: "img" }, host), w, h };
+}
+// bar with a rounded data-end and a square baseline end (horizontal, grows right)
+const hbar = (x, y, w, t) => { const r = Math.min(4, w); return `M${x},${y}h${w - r}a${r},${r} 0 0 1 ${r},${r}v${t - 2 * r}a${r},${r} 0 0 1 ${-r},${r}h${-(w - r)}z`; };
+const vbar = (x, y, w, h) => { const r = Math.min(4, h); return `M${x},${y + h}v${-(h - r)}a${r},${r} 0 0 1 ${r},${-r}h${w - 2 * r}a${r},${r} 0 0 1 ${r},${r}v${h - r}z`; };
+
+// ---------------------------------------------------------------- calibration
+function calChart(host, series, maxH = 460) {
+  const W = Math.max(280, host.clientWidth), H = Math.round(Math.min(maxH, W * 0.86));
+  const { svg } = frame(host, H);
+  const m = { l: 44, r: 12, t: 26, b: 40 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const x = v => m.l + v * pw, y = v => m.t + (1 - v) * ph;
+  [0, .25, .5, .75, 1].forEach(v => {
+    S("line", { x1: x(0), x2: x(1), y1: y(v), y2: y(v), stroke: css("--grid"), "stroke-width": 1 }, svg);
+    txt(svg, pct(v), { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" });
+    txt(svg, pct(v), { x: x(v), y: H - m.b + 16, "text-anchor": "middle" });
+  });
+  txt(svg, "Market price", { x: x(.5), y: H - 6, "text-anchor": "middle", class: "lab" });
+  txt(svg, "Share that happened", { x: 0, y: 12, class: "lab" });
+  S("line", { x1: x(0), y1: y(0), x2: x(1), y2: y(1), stroke: css("--axis"), "stroke-width": 1 }, svg);
+  series.forEach(s => {
+    if (!s.pts || !s.pts.length) return;
+    const col = css(s.ref ? "--ref" : "--s1");
+    S("path", { d: s.pts.map((p, i) => (i ? "L" : "M") + x(p[0]) + "," + y(p[1])).join(""), fill: "none", stroke: col, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    s.pts.forEach(p => {
+      if (!s.ref) S("line", { x1: x(p[0]), x2: x(p[0]), y1: y(p[2]), y2: y(p[3]), stroke: col, "stroke-width": 2, "stroke-linecap": "round", opacity: .45 }, svg);
+      S("circle", { cx: x(p[0]), cy: y(p[1]), r: s.ref ? 3 : 4.5, fill: col, stroke: css("--surface"), "stroke-width": 2 }, svg);
+    });
+  });
+  const main = series.find(s => !s.ref);
+  (main.pts || []).forEach(p => {
+    const lines = [`Priced at ${pct(p[0])} → happened ${pct(p[1], 1)}`, `95% interval ${pct(p[2], 1)} to ${pct(p[3], 1)}`, `${num(p[4])} price snapshots`];
+    hit(S("circle", { cx: x(p[0]), cy: y(p[1]), r: 14 }, svg), lines);
+  });
+}
+const calTable = (host, pts) => table(host, ["Market price", "Happened", "95% interval", "Snapshots"],
+  (pts || []).map(p => [pct(p[0], 1), pct(p[1], 1), `${pct(p[2], 1)} – ${pct(p[3], 1)}`, num(p[4])]));
+
+// ---------------------------------------------------------------- horizontal bars (label above bar)
+function barsH(host, rows, o = {}) {
+  const rowH = 40, W = Math.max(280, host.clientWidth), H = rows.length * rowH + 6;
+  const { svg } = frame(host, H);
+  const valW = o.valW || 92, x0 = 2, pw = W - x0 - valW;
+  const max = Math.max(...rows.map(r => r.hi ?? r.v)) * 1.02 || 1;
+  rows.forEach((r, i) => {
+    const yTop = i * rowH, by = yTop + 20, t = 12, w = Math.max(2, r.v / max * pw);
+    txt(svg, r.label, { x: x0, y: yTop + 14, class: "lab" });
+    S("path", { d: hbar(x0, by, w, t), fill: css(r.dim ? "--s1-soft" : "--s1") }, svg);
+    if (r.lo != null) S("line", { x1: x0 + r.lo / max * pw, x2: x0 + r.hi / max * pw, y1: by + t / 2, y2: by + t / 2, stroke: css("--ink"), "stroke-width": 1.5, "stroke-linecap": "round" }, svg);
+    const endX = x0 + (r.hi != null ? r.hi / max * pw : w);
+    txt(svg, r.text, { x: endX + 8, y: by + t - 1, class: "val" });
+    hit(S("rect", { x: 0, y: yTop + 2, width: W, height: rowH - 4 }, svg), r.tip);
+  });
+}
+
+// ---------------------------------------------------------------- forest plot (difference vs zero)
+function forest(host, rows) {
+  const rowH = 46, W = Math.max(280, host.clientWidth), H = rows.length * rowH + 34;
+  const { svg } = frame(host, H);
+  const m = { l: 6, r: 16 }, pw = W - m.l - m.r;
+  const ext = Math.max(...rows.flatMap(r => [Math.abs(r.lo), Math.abs(r.hi)])) * 1.15;
+  const x = v => m.l + (v + ext) / (2 * ext) * pw, yAx = rows.length * rowH + 4;
+  const step = [0.0001, 0.0002, 0.0005, 0.001, 0.002, 0.005, 0.01].find(s => ext / s <= 3.2) || 0.02;
+  for (let v = -Math.floor(ext / step) * step; v <= ext + 1e-12; v += step) {
+    S("line", { x1: x(v), x2: x(v), y1: 0, y2: yAx, stroke: Math.abs(v) < 1e-12 ? css("--ink2") : css("--grid"), "stroke-width": 1 }, svg);
+    txt(svg, Math.abs(v) < 1e-12 ? "0" : sgn(v, step < 0.001 ? 4 : 3), { x: x(v), y: yAx + 14, "text-anchor": "middle" });
+  }
+  txt(svg, "← better than the price", { x: x(0) - 8, y: H - 2, "text-anchor": "end" });
+  txt(svg, "worse →", { x: x(0) + 8, y: H - 2 });
+  rows.forEach((r, i) => {
+    const y = i * rowH + 30;
+    txt(svg, r.label, { x: m.l, y: i * rowH + 14, class: "lab halo" });
+    txt(svg, W < 520 ? sgn(r.v, 5) : `${sgn(r.v, 5)}  [${sgn(r.lo, 5)}, ${sgn(r.hi, 5)}]`, { x: W - m.r, y: i * rowH + 14, "text-anchor": "end", class: "val halo" });
+    S("line", { x1: x(r.lo), x2: x(r.hi), y1: y, y2: y, stroke: css("--s1"), "stroke-width": 2, "stroke-linecap": "round" }, svg);
+    S("circle", { cx: x(r.v), cy: y, r: 5, fill: css("--s1"), stroke: css("--surface"), "stroke-width": 2 }, svg);
+    hit(S("rect", { x: 0, y: i * rowH + 2, width: W, height: rowH - 4 }, svg), r.tip);
+  });
+}
+
+// ---------------------------------------------------------------- decile columns with a reference line
+function columns(host, rows, ref, refLabel) {
+  const W = Math.max(280, host.clientWidth), H = 300;
+  const { svg } = frame(host, H);
+  const m = { l: 40, r: 8, t: 22, b: 44 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const max = Math.ceil(Math.max(ref, ...rows.map(r => r.v)) * 10 + 0.5) / 10;
+  const y = v => m.t + (1 - v / max) * ph, band = pw / rows.length, bw = Math.min(24, band - 6);
+  for (let v = 0; v <= max + 1e-9; v += max > 0.5 ? 0.2 : 0.1) {
+    S("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v ? css("--grid") : css("--axis"), "stroke-width": 1 }, svg);
+    txt(svg, pct(v), { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" });
+  }
+  rows.forEach((r, i) => {
+    const cx = m.l + band * (i + .5);
+    S("path", { d: vbar(cx - bw / 2, y(r.v), bw, y(0) - y(r.v)), fill: css("--s1") }, svg);
+    txt(svg, r.x, { x: cx, y: H - m.b + 16, "text-anchor": "middle" });
+    if (i === 0 || i === rows.length - 1) txt(svg, pct(r.v), { x: cx, y: y(r.v) - 6, "text-anchor": "middle", class: "val" });
+    hit(S("rect", { x: cx - band / 2, y: m.t, width: band, height: ph }, svg), r.tip);
+  });
+  S("line", { x1: m.l, x2: W - m.r, y1: y(ref), y2: y(ref), stroke: css("--ink2"), "stroke-width": 1 }, svg);
+  txt(svg, refLabel, { x: m.l + band * 1.1, y: y(ref) - 6, class: "lab" });
+  txt(svg, "Score decile from the first 10 trades (10 = highest)", { x: m.l + pw / 2, y: H - 6, "text-anchor": "middle", class: "lab" });
+}
+
+// ---------------------------------------------------------------- heatmap (sequential, one hue)
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function ramp(stops, t) {
+  t = Math.max(0, Math.min(1, t)) * (stops.length - 1);
+  const i = Math.min(stops.length - 2, Math.floor(t)), f = t - i, a = hex(stops[i]), b = hex(stops[i + 1]);
+  return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * f)).join(",")})`;
+}
+function heat(host, topics, mat, ns) {
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  const stops = dark ? ["#2c2c2a", "#104281", "#1c5cab", "#3987e5", "#86b6ef", "#cde2fb"] : ["#f0efec", "#cde2fb", "#86b6ef", "#3987e5", "#1c5cab", "#0d366b"];
+  const W = Math.max(280, host.clientWidth), small = W < 520, lw = small ? 86 : 150, th = small ? 92 : 124, lc = small ? "lab sm" : "lab";
+  const n = topics.length, cell = Math.floor((W - lw - 4) / n), H = th + n * cell + 44;
+  const { svg } = frame(host, H);
+  const vmax = Math.max(0.4, ...mat.flat().filter(v => v != null));
+  const short = s => small ? s.replace(" & ", " & ").replace("politics & policy", "politics").replace("Economy & markets", "Economy").replace("Weather & climate", "Weather").replace("Culture & media", "Culture").replace("Tech & science", "Tech") : s;
+  topics.forEach((t, i) => {
+    txt(svg, short(t.label), { x: lw - 8, y: th + i * cell + cell / 2 + 4, "text-anchor": "end", class: lc });
+    const tx = lw + i * cell + cell / 2 + (small ? 4 : 4);
+    txt(svg, short(t.label), { x: tx, y: th - 8, class: lc, transform: `rotate(${small ? -90 : -60} ${tx} ${th - 8})` });
+    topics.forEach((u, j) => {
+      const v = mat[i][j];
+      if (v != null) S("rect", { x: lw + j * cell + 1, y: th + i * cell + 1, width: cell - 2, height: cell - 2, rx: 2, fill: ramp(stops, v / vmax) }, svg);
+      hit(S("rect", { x: lw + j * cell, y: th + i * cell, width: cell, height: cell }, svg),
+        v == null ? [`${t.label} × ${u.label}`, "Too few wallets"] : [`${t.label} × ${u.label}`, `Rank correlation ${v.toFixed(2)}`, `${num(ns[i][j])} wallets`, i === j ? "Same topic, disjoint events" : "Different topics"]);
+    });
+  });
+  const ly = th + n * cell + 16, lx = lw, lwid = Math.min(180, n * cell);
+  for (let k = 0; k < 24; k++) S("rect", { x: lx + k * lwid / 24, y: ly, width: lwid / 24 + .5, height: 8, fill: ramp(stops, k / 23) }, svg);
+  txt(svg, "0", { x: lx, y: ly + 22 }); txt(svg, vmax.toFixed(1), { x: lx + lwid, y: ly + 22, "text-anchor": "end" });
+  txt(svg, "rank correlation", { x: lx + lwid / 2, y: ly + 22, "text-anchor": "middle" });
+}
+
+// ---------------------------------------------------------------- page
+function render(D) {
+  const h = D.headline, cal = D.calibration, gap = D.gap, sk = D.skill, sp = D.specialty, c = D.meta.counts;
+  const state = { topic: "all", hz: "all", metric: "brier", label: "profitable" };
+  const lg = gap.rows.find(r => r.model === "lgbm");
+  $("eyebrow").textContent = `Polymarket · ${num(c.markets)} markets · ${D.meta.window[0].slice(0, 4)}–${D.meta.window[1].slice(0, 4)}`;
+  $("lede").textContent = `Across ${num(h.snapshots)} price snapshots, prices are off by ${h.ece_pp.toFixed(1)} percentage points on average, and a 29-feature model ${h.gap_significant ? "improves on them only slightly" : "cannot reliably improve on them"} out of sample. Traders are different: a wallet’s first ten trades pick out a group ${h.skill_lift.toFixed(1)}× as likely to be profitable later.`;
+  const tiles = [
+    [h.ece_pp.toFixed(1) + " pts", "Average gap between price and outcome frequency", `${num(h.markets)} markets, ${num(h.events)} events`],
+    [sgn(h.gap_rel_pct, 1) + "%", "Change in forecast error from a 29-feature model", h.gap_significant ? "95% interval excludes zero" : "95% interval includes zero: no reliable gain"],
+    [h.skill_auc.toFixed(2), "AUC for “profitable later” from the first 10 trades", `${num(h.test_wallets)} wallets that first traded after the split`],
+    [pct(h.skill_top_decile), "Of the top-scored tenth turn out profitable", `against ${pct(h.skill_base)} of all test wallets`],
+  ];
+  $("tiles").replaceChildren(...tiles.map(t => { const d = document.createElement("div"); d.className = "tile"; ["v", "l", "n"].forEach((k, i) => { const e = document.createElement("div"); e.className = k; e.textContent = t[i]; d.appendChild(e); }); return d; }));
+  $("hero-sub").textContent = `Each dot groups price snapshots by price level, taken from 30 days to 1 hour before a market’s scheduled end. Whiskers: 95% intervals.`;
+
+  const a = cal.summary["all|all"];
+  $("p1-text").textContent = `Overall the fit of outcome on price has slope ${a.slope.toFixed(2)} (1 is perfect; above 1 means favourites win a little more often than priced) and a small negative tilt against the first-listed “Yes” side. On open-ended “will it happen by…” questions the tilt is ${sgn(cal.by_resolution.deadline.intercept, 2)} (in log-odds), against ${sgn(cal.by_resolution.scheduled.intercept, 2)} for scheduled events: “Yes” is a little overpriced where nothing has to happen.`;
+  cal.topics.forEach(t => { const o = document.createElement("option"); o.value = t.key; o.textContent = t.label; $("f-topic").appendChild(o); });
+  cal.horizons.forEach(t => { const o = document.createElement("option"); o.value = t.key; o.textContent = t.label; $("f-hz").appendChild(o); });
+
+  function drawHero() { calChart($("hero-chart"), [{ pts: cal.curves["all|all"] }], innerWidth < 980 ? 340 : 430); }
+  function drawCal() {
+    const key = `${state.topic}|${state.hz}`, s = cal.summary[key], pts = cal.curves[key];
+    const tl = cal.topics.find(t => t.key === state.topic).label, hl = cal.horizons.find(t => t.key === state.hz).label.toLowerCase();
+    const leg = $("cal-legend"); leg.replaceChildren();
+    const add = (cls, s2) => { const sp2 = document.createElement("span"), i = document.createElement("i"); if (cls) i.className = cls; sp2.append(i, s2); leg.appendChild(sp2); };
+    if (!s) { $("cal-title").textContent = `${tl}, ${hl}: too few markets to report`; $("cal-sub").textContent = "Fewer than 300 snapshots in this cell."; $("cal-chart").replaceChildren(); calTable($("cal-table"), []); return; }
+    $("cal-title").textContent = `${tl}, ${hl}: calibration error ${(s.ece * 100).toFixed(1)} points`;
+    $("cal-sub").textContent = `${num(s.n)} snapshots in ${num(s.n_events)} events · Brier ${s.brier.toFixed(3)} · slope ${s.slope.toFixed(2)} [${s.slope_lo.toFixed(2)}, ${s.slope_hi.toFixed(2)}] · tilt toward “Yes” ${sgn(s.intercept, 2)}`;
+    add("", tl); if (state.topic !== "all") add("ref", "All topics, same horizon"); add("diag", "Perfect calibration");
+    const series = [{ pts }]; if (state.topic !== "all") series.unshift({ pts: cal.curves[`all|${state.hz}`], ref: true });
+    calChart($("cal-chart"), series); calTable($("cal-table"), pts);
+  }
+  function drawBrier() {
+    const m = state.metric, rows = cal.topics.filter(t => t.key !== "all" && cal.summary[`${t.key}|${state.hz}`]).map(t => {
+      const s = cal.summary[`${t.key}|${state.hz}`];
+      return { label: t.label, v: s[m], lo: s[m + "_lo"], hi: s[m + "_hi"], dim: state.topic !== "all" && state.topic !== t.key, n: s.n,
+        text: m === "ece" ? (s.ece * 100).toFixed(1) + " pts" : s.brier.toFixed(3),
+        tip: [t.label, m === "ece" ? `Calibration error ${(s.ece * 100).toFixed(2)} points` : `Brier score ${s.brier.toFixed(4)}`, `95% interval ${s[m + "_lo"].toFixed(4)} to ${s[m + "_hi"].toFixed(4)}`, `${num(s.n)} snapshots, ${num(s.n_events)} events`] };
+    }).sort((p, q) => q.v - p.v);
+    $("brier-sub").textContent = m === "ece" ? `Calibration error: average gap between price and outcome frequency, ${cal.horizons.find(t => t.key === state.hz).label.toLowerCase()}. Lower is better.` : `Brier score: mean squared gap between price and outcome, ${cal.horizons.find(t => t.key === state.hz).label.toLowerCase()}. Lower is better; it is high where outcomes are genuinely uncertain, as in sports.`;
+    barsH($("brier-chart"), rows, { valW: 70 });
+    table($("brier-table"), ["Topic", "Snapshots", m === "ece" ? "Calibration error" : "Brier", "95% interval"], rows.map(r => [r.label, num(r.n), r.v.toFixed(4), `${r.lo.toFixed(4)} – ${r.hi.toFixed(4)}`]));
+  }
+
+  // gap
+  $("gap-h2").textContent = h.gap_significant ? "A 29-feature model beats the price out of sample, by a little" : "A 29-feature model does not beat the price out of sample";
+  $("gap-text").textContent = `Target: the outcome. Baselines: the raw price, and the price recalibrated by topic on training data. Challengers: logistic regression and LightGBM on features known at the snapshot (volume, trader concentration, recent drift and volatility, market age, topic). The last row adds the net position of wallets the Part 2 model scores highly. Trained on markets closing before ${D.meta.split}, scored once on ${num(gap.n)} later snapshots.`;
+  $("gap-sub").textContent = `Brier score of each model minus the raw price’s (${gap.price_brier.toFixed(4)}). Dots left of zero are better than the price. Bars are 95% intervals from resampling ${num(gap.n_events)} events.`;
+  const grow = gap.rows.map(r => ({ label: r.label, v: r.brier.est, lo: r.brier.lo, hi: r.brier.hi,
+    tip: [r.label, `Brier difference ${sgn(r.brier.est, 5)}`, `95% interval ${sgn(r.brier.lo, 5)} to ${sgn(r.brier.hi, 5)}`, `Log loss difference ${sgn(r.logloss.est, 5)} [${sgn(r.logloss.lo, 5)}, ${sgn(r.logloss.hi, 5)}]`] }));
+  const tr = gap.trading_rule.by_entry, t1 = tr.worst_recent["0.01"], t0 = tr.last["0.01"];
+  const wb = gap.who_minus_base.brier;
+  $("gap-note").textContent = `The LightGBM row is the pre-registered test: ${sgn(lg.brier.est, 5)} Brier (${sgn(h.gap_rel_pct, 1)}%), interval ${sgn(lg.brier.lo, 5)} to ${sgn(lg.brier.hi, 5)}. Knowing who holds the market adds nothing on top (${sgn(wb.est, 5)}, interval ${sgn(wb.lo, 5)} to ${sgn(wb.hi, 5)}). ` +
+    `A trading rule built on the model looks very profitable if it could buy at the last printed price (${sgn(t0.test_mean_return.est * 100, 0)}% per dollar on ${num(t0.test_bets)} bets) and ${t1.test_mean_return.hi < 0 ? "loses money" : "shows no profit"} at a price someone could plausibly have got (${sgn(t1.test_mean_return.est * 100, 0)}% on ${num(t1.test_bets)} bets, interval ${sgn(t1.test_mean_return.lo * 100, 0)}% to ${sgn(t1.test_mean_return.hi * 100, 0)}%): the model’s disagreements are mostly with unrepresentative last prints, not with the market.`;
+
+  // skill
+  const pe = sk.persistence, ex = sk.exclusions;
+  $("skill-text").textContent = `Skill exists but is thin. Splitting each wallet’s markets into two halves with no event in common, return in one half predicts return in the other with rank correlation ${pe.event_split.spearman.toFixed(2)} (shuffled benchmark: below ${pe.event_split.perm_null_p975.toFixed(3)}); among likely market makers it is ${pe.event_split_market_makers_only.spearman.toFixed(2)}. The models below use only a wallet’s first ten trades and are tested on wallets that first appeared after ${D.meta.split}.`;
+  const kv = [[pe.event_split.spearman.toFixed(2), `split-half rank correlation of returns, ${num(pe.event_split.n_wallets)} wallets`],
+    [pct(sk.labels.profitable.base_rate), "of test wallets were profitable later; most lose"],
+    [pct(ex.share_of_all_wallets_eligible), `of all ${num(ex.wallets_total)} wallets have the 20 later resolved markets needed to be scored`]];
+  $("skill-kv").replaceChildren(...kv.map(k => { const d = document.createElement("div"), b = document.createElement("b"); b.textContent = k[0]; d.append(b, k[1]); return d; }));
+  function drawSkill() {
+    const L = sk.labels[state.label], m = L.models, what = state.label === "profitable" ? "profitable later" : "in the top fifth by later return";
+    $("dec-title").textContent = state.label === "profitable"
+      ? `The top-scored tenth is ${m.lgbm.lift_top_decile.toFixed(1)}× as likely to be profitable later`
+      : `The top-scored tenth is ${m.lgbm.lift_top_decile.toFixed(1)}× as likely to land in the top fifth by return`;
+    $("dec-sub").textContent = `Share of test wallets ${what}, by score decile. LightGBM AUC ${m.lgbm.roc_auc.toFixed(3)} [${m.lgbm.roc_auc_ci.map(v => v.toFixed(3)).join(", ")}]; logistic ${m.logit.roc_auc.toFixed(3)}; profit on the first ten trades alone ${m.heuristic.roc_auc.toFixed(3)}; base rate 0.5. ${num(L.n)} wallets.`;
+    columns($("dec-chart"), L.deciles.map(d => ({ x: d.decile, v: d.rate, tip: [`Score decile ${d.decile}`, `${pct(d.rate, 1)} ${what}`, `Median later return ${sgn(d.median_roi * 100, 1)}%`, `${num(d.n)} wallets`] })), L.base_rate, `All test wallets: ${pct(L.base_rate)}`);
+    table($("dec-table"), ["Decile", "Wallets", "Share " + what, "Median later return", "Share profitable"], L.deciles.map(d => [d.decile, num(d.n), pct(d.rate, 1), sgn(d.median_roi * 100, 1) + "%", pct(d.share_profitable, 1)]));
+    const rows = L.shap.map(s => ({ label: s.label, v: s.value, text: `${s.value.toFixed(3)} (${s.direction >= 0 ? "+" : "−"})`, tip: [s.label, `Mean |SHAP| ${s.value.toFixed(4)}`, s.direction >= 0 ? "Higher values raise the score" : "Higher values lower the score"] }));
+    barsH($("shap-chart"), rows, { valW: 84 });
+    table($("shap-table"), ["Feature", "Mean |SHAP|", "Direction"], L.shap.map(s => [s.label, s.value.toFixed(4), s.direction >= 0 ? "+" : "−"]));
+  }
+
+  // specialty
+  const hm = sp.home;
+  $("spec-text").textContent = `Within a topic, a wallet’s return on one set of events predicts its return on another with an average rank correlation of ${sp.diag_mean.toFixed(2)}; across two different topics the average is ${sp.offdiag_mean.toFixed(2)}, nearly as high. US elections are the exception. Where a wallet starts does not mark where it does best: ${pct(hm.share_wallets_better_at_home, 1)} of ${num(hm.wallets_compared)} wallets later did better in their starting topic than elsewhere, a coin flip.`;
+  function drawHeat() {
+    heat($("heat-chart"), sp.topics, sp.matrix, sp.n);
+    table($("heat-table"), ["Topic", ...sp.topics.map(t => t.label)], sp.topics.map((t, i) => [t.label, ...sp.matrix[i].map(v => v == null ? "–" : v.toFixed(2))]));
+  }
+
+  // methods
+  const lb = D.meta.labels, li = (host, items) => host.replaceChildren(...items.map(s => { const e = document.createElement("li"); e.textContent = s; return e; }));
+  li($("methods"), [
+    `Data: every Polymarket fill from ${D.meta.window[0]} to ${D.meta.window[1]} (588 million fills, 2.5 million wallets) from a public research census, with both counterparties on each fill.`,
+    `Topics: ${num(lb.units)} series and events labelled by Claude Haiku from question text only, into 12 topics. Agreement with the platform’s own coarse category: ${pct(lb.consistency, 1)} of ${num(lb.markets_compared)} markets. Human check of a 300-market blind sample: ${lb.human_validation}${lb.human_accuracy != null ? ` (accuracy ${pct(lb.human_accuracy, 1)}, kappa ${lb.human_kappa.toFixed(2)})` : ""}.`,
+    `One time split, fixed before modelling: train on markets closing before ${D.meta.split}, test on everything after (${num(gap.rows_split.test)} snapshots). Tuning used a validation fold inside the training period. Test wallets first traded after the split.`,
+    "Every interval resamples whole events, because markets inside an event share news. Yes and No tokens are folded into one outcome per market.",
+    "Primary metrics were written down before any test result was computed. Automated tests check that every feature timestamp precedes its label window and that no market, event or wallet sits on both sides of the split.",
+  ]);
+  li($("limits"), [
+    "A wallet is not a person. Likely market makers are flagged by two-sided resting orders and reported separately.",
+    "Prices are last trades, not quotes; profits are before fees. The trading-rule check shows how much that matters.",
+    `Scoring a wallet needs 20 later resolved markets, which keeps ${pct(ex.share_of_all_wallets_eligible)} of wallets: the active survivors.`,
+    "The test period is five and a half weeks in early 2026, when trading was dominated by sports and short crypto markets.",
+  ]);
+  const repo = $("repo");
+  if (D.meta.repo_url) { const l = document.createElement("a"); l.href = D.meta.repo_url; l.textContent = "Code, tests and the full results memo are in the repository"; repo.replaceChildren(l, "."); }
+  else repo.textContent = "Code, tests and the full results memo are in the project repository (README.md and reports/results_memo.md).";
+  $("foot").textContent = `Jay Jing · built ${D.meta.generated} · every number on this page is computed from outputs/ in the repository · topic labels and development assisted by Claude.`;
+
+  const drawAll = () => { drawHero(); drawCal(); drawBrier(); forest($("gap-chart"), grow); drawSkill(); drawHeat(); };
+  table($("gap-table"), ["Model", "Brier − price", "95% interval", "Log loss − price", "95% interval"], gap.rows.map(r => [r.label, sgn(r.brier.est, 5), `${sgn(r.brier.lo, 5)} to ${sgn(r.brier.hi, 5)}`, sgn(r.logloss.est, 5), `${sgn(r.logloss.lo, 5)} to ${sgn(r.logloss.hi, 5)}`]));
+  calTable($("hero-table"), cal.curves["all|all"]);
+  $("f-topic").addEventListener("change", e => { state.topic = e.target.value; drawCal(); drawBrier(); });
+  $("f-hz").addEventListener("change", e => { state.hz = e.target.value; drawCal(); drawBrier(); });
+  const seg = (id, key, fn) => $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; state[key] = b.dataset.v; [...$(id).children].forEach(x => x.setAttribute("aria-pressed", x === b)); fn(); });
+  seg("f-metric", "metric", drawBrier); seg("f-label", "label", drawSkill);
+  let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(drawAll, 120); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawAll);
+  drawAll();
+}
+fetch("data/site.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(render)
+  .catch(e => { $("lede").textContent = "Could not load data/site.json (" + e.message + "). Serve this folder over HTTP, for example: python -m http.server --directory docs"; });
+})();
+</script>
+</body>
+</html>

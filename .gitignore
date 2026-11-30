@@ -1,0 +1,15 @@
+# raw and intermediate data live outside the repo (data/work is a symlink)
+data/work
+data/work/
+*.parquet
+*.duckdb
+.env
+.env.*
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.pytest_cache/
+logs/
+data/source
+data/source/

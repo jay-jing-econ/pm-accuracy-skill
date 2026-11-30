@@ -1,0 +1,87 @@
+{
+  "note": "buy the side LightGBM calls underpriced by more than delta, hold to resolution; fee-bearing markets and prices outside 2-98c excluded; gross of fees. 'last' enters at the last print (not executable when that print is unrepresentative); 'worst_recent' enters at the worst of last print, 24h average and last same-side taker price. The second entry rule was added after the first one's test result was seen.",
+  "by_entry": {
+    "last": {
+      "0.00": {
+        "delta": 0.08,
+        "val_mean_return": 1.5520114197771115,
+        "test_bets": 471,
+        "test_mean_return": {
+          "est": 0.8824168640116363,
+          "lo": 0.47869645426568913,
+          "hi": 1.3073240657564984,
+          "n": 471,
+          "n_events": 295
+        },
+        "test_median_entry_price": 0.3400000035762787
+      },
+      "0.01": {
+        "delta": 0.08,
+        "val_mean_return": 1.2731976429459735,
+        "test_bets": 471,
+        "test_mean_return": {
+          "est": 0.7681734761712288,
+          "lo": 0.4130252930968828,
+          "hi": 1.1465697009602938,
+          "n": 471,
+          "n_events": 295
+        },
+        "test_median_entry_price": 0.3400000035762787
+      },
+      "0.02": {
+        "delta": 0.08,
+        "val_mean_return": 1.0714371129380527,
+        "test_bets": 471,
+        "test_mean_return": {
+          "est": 0.677899313181208,
+          "lo": 0.3468623550855054,
+          "hi": 1.0307910467744457,
+          "n": 471,
+          "n_events": 295
+        },
+        "test_median_entry_price": 0.3400000035762787
+      }
+    },
+    "worst_recent": {
+      "0.00": {
+        "delta": 0.03,
+        "val_mean_return": -0.10403379359523114,
+        "test_bets": 2906,
+        "test_mean_return": {
+          "est": -0.07328621824234552,
+          "lo": -0.15938293974463905,
+          "hi": 0.04387178908952701,
+          "n": 2906,
+          "n_events": 1377
+        },
+        "test_median_entry_price": 0.38999998569488525
+      },
+      "0.01": {
+        "delta": 0.03,
+        "val_mean_return": -0.12017501742602842,
+        "test_bets": 2906,
+        "test_mean_return": {
+          "est": -0.0933792073166434,
+          "lo": -0.17467922537411748,
+          "hi": 0.012874838237661066,
+          "n": 2906,
+          "n_events": 1377
+        },
+        "test_median_entry_price": 0.38999998569488525
+      },
+      "0.02": {
+        "delta": 0.03,
+        "val_mean_return": -0.13567286522215383,
+        "test_bets": 2906,
+        "test_mean_return": {
+          "est": -0.11186754510354924,
+          "lo": -0.18898566586418516,
+          "hi": -0.012864717699745154,
+          "n": 2906,
+          "n_events": 1377
+        },
+        "test_median_entry_price": 0.38999998569488525
+      }
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "definition": "home topic = topic of at least half of the first 10 trades; later performance = markets first entered after the cutoff; wallets with >= 10 later resolved markets in the home topic and in at least one other topic",
+  "wallets_with_home_topic": 583380,
+  "wallets_compared": 72583,
+  "home_minus_away_excess_roi_mean": 0.0014248140456524297,
+  "home_minus_away_excess_roi_mean_ci": [
+    -0.001040739266927005,
+    0.004034607263039882
+  ],
+  "home_minus_away_excess_roi_median": -0.0005658388000000002,
+  "home_minus_away_excess_roi_median_ci": [
+    -0.0008166046887500006,
+    -0.00025395051124999944
+  ],
+  "home_minus_away_raw_roi_median": -0.0008652701333333318,
+  "share_wallets_better_at_home": 0.4936968711681799,
+  "share_wallets_better_at_home_ci": [
+    0.4900593114090076,
+    0.4972937878015513
+  ],
+  "best_later_topic_is_home": 0.3974897703318959,
+  "best_later_topic_is_home_ci": [
+    0.3942238540705124,
+    0.4008665941060579
+  ],
+  "best_later_topic_is_home_chance": 0.4210522877734897,
+  "by_home_topic": {
+    "us_elections": {
+      "n": 8239,
+      "median_excess_home_minus_away": -0.0010046206499999995
+    },
+    "us_politics": {
+      "n": 2320,
+      "median_excess_home_minus_away": 0.010961447784374998
+    },
+    "world_politics": {
+      "n": 1536,
+      "median_excess_home_minus_away": 0.004831717750000001
+    },
+    "geopolitics": {
+      "n": 2739,
+      "median_excess_home_minus_away": 0.004762429112499999
+    },
+    "economy_markets": {
+      "n": 1209,
+      "median_excess_home_minus_away": -0.00498597568
+    },
+    "crypto_prices": {
+      "n": 18210,
+      "median_excess_home_minus_away": 0.0018126665999999973
+    },
+    "crypto_industry": {
+      "n": 855,
+      "median_excess_home_minus_away": 0.0040711214611111185
+    },
+    "sports": {
+      "n": 30192,
+      "median_excess_home_minus_away": -0.0012300188000000005
+    },
+    "esports": {
+      "n": 3009,
+      "median_excess_home_minus_away": 0.009554528525000001
+    },
+    "culture_media": {
+      "n": 2936,
+      "median_excess_home_minus_away": -0.0029191232525
+    },
+    "weather_climate": {
+      "n": 1170,
+      "median_excess_home_minus_away": -0.00701741785
+    }
+  }
+}
