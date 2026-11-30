@@ -1,6 +1,6 @@
 # Market accuracy and trader skill on Polymarket
 
-**On 588 million Polymarket trades, the price turns out to be hard to beat: a 29-feature gradient-boosted model does not improve on it in a held-out period. Traders are easier to read: a wallet's first ten trades pick out a group 1.9× as likely to be profitable later (AUC 0.61).**
+**On 588 million Polymarket trades, the price turns out to be hard to beat: a 33-feature gradient-boosted model does not improve on it in a held-out period. Traders are easier to read: a wallet's first ten trades pick out a group 1.9× as likely to be profitable later (AUC 0.61).**
 
 Results site: [`docs/index.html`](docs/index.html) (static; serve with `python -m http.server --directory docs`). Every number: [`reports/results_memo.md`](reports/results_memo.md).
 

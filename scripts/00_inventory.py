@@ -1,14 +1,35 @@
-"""Stage 0: measure the source data and write reports/00_data_inventory.md.
+"""Stage 0: measure the source data.
 
-Every count in the report is computed here from the files on disk.
+Writes reports/00_data_inventory.md and outputs/data_inventory.json (the
+numbers behind the data section of the site). Every count is computed here
+from the files on disk, except the PROVENANCE block, which records where the
+source data came from and cannot be recomputed from this repository.
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from pmskill import config as C  # noqa: E402
+
+# Facts about the sources, recorded rather than measured.
+PROVENANCE = {
+    "census": {
+        "authors": "Akey, Grégoire, Harvie and Martineau (2026)",
+        "url": "https://huggingface.co/datasets/vgregoire/polymarket-users",
+        "licence": "CC-BY 4.0",
+        "built_from": "OrderFilled events of the Polymarket exchange contracts on the Polygon blockchain",
+    },
+    "gamma_walk": {"api": "Polymarket Gamma API, /events/keyset", "date": "2026-09-08"},
+    # The collection pipeline compared the census with Polymarket's own trade
+    # API on the last census day (2026-03-29, the 25 busiest political markets).
+    "census_vs_trade_api": {
+        "census_fills": 85930, "matched": 85852, "matched_on": "maker, taker, size and time",
+        "note": "from the collection pipeline's validation log of 2026-09-30; not recomputed here",
+    },
+}
 
 
 def main() -> None:
@@ -20,6 +41,7 @@ def main() -> None:
     n_tr, t0, t1 = q(f"select count(*), min(timestamp)::date, max(timestamp)::date from {trades}")[0]
     n_wal = q(f"""select count(*) from (select maker_address a from {trades} union select taker_address from {trades})""")[0][0]
     by_year = q(f"select year(timestamp), count(*) from {trades} group by 1 order by 1")
+    by_month = q(f"select strftime(timestamp, '%Y-%m'), count(*) from {trades} group by 1 order by 1")
     mk = q(f"""select count(*), count(distinct event_id), sum((close_time is null)::int),
                       sum((expiration_time is null)::int), sum(coalesce(has_fee, false)::int)
                from '{A}/markets.parquet'""")[0]
@@ -121,6 +143,23 @@ reference outcome (outcome index 0). {fm(n_tr - n_slim)} fills on markets with m
 two outcomes are dropped. Gamma metadata joins for {fm(joined)} of {fm(mk[0])} census markets.
 """
     (C.REPORTS / "00_data_inventory.md").write_text(md)
+    inv = {
+        "fills": n_tr, "first_day": str(t0), "last_day": str(t1), "wallets": n_wal,
+        "fills_by_year": {str(int(y)): n for y, n in by_year},
+        "fills_by_month": [[m, n] for m, n in by_month],
+        "markets": mk[0], "events": ev[0], "events_in_series": ev[1], "series": ev[2],
+        "tokens": pr[0], "markets_by_resolution": {r: n for r, n in res},
+        "fills_two_outcome": n_slim, "markets_traded_two_outcome": traded,
+        "fee_flag_markets": mk[4], "closed_before_scheduled_end_share": early,
+        "scheduled_life_hours_q25_q50_q75_q90": [x / 3600 for x in life],
+        "gamma_markets": gm, "gamma_joined_to_census": joined,
+        "scheduled_end_check": None if endchk is None else {
+            "sample_markets": endchk[0], "equals_gamma_end_date": endchk[1],
+            "within_a_minute_of_realised_close": endchk[2], "equals_realised_close": endchk[3]},
+        "provenance": PROVENANCE,
+    }
+    C.OUTPUTS.mkdir(parents=True, exist_ok=True)
+    (C.OUTPUTS / "data_inventory.json").write_text(json.dumps(inv, indent=2, default=float))
     print(md[:1500])
 
 

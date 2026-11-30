@@ -5,7 +5,7 @@ export PYTHONHASHSEED = 0
 
 .PHONY: all inventory data labels part1 part2 capstone site test clean-work
 
-all: data labels part1 part2 capstone site inventory test
+all: data labels part1 part2 capstone inventory site test
 
 data:            ## slim fills, market table, price snapshots
 	$(PY) scripts/01_build_fills.py

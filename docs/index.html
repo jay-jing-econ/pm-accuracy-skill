@@ -11,6 +11,7 @@
   --page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;
   --grid:#e1e0d9;--axis:#c3c2b7;--border:rgba(11,11,11,.10);
   --s1:#2a78d6;--s1-soft:#b7d3f6;--ref:#b9b7ae;--wash:rgba(42,120,214,.10);
+  --seq1:#cde2fb;--seq2:#86b6ef;--seq3:#2a78d6;
 }
 @media (prefers-color-scheme:dark){
   :root:where(:not([data-theme="light"])){
@@ -18,6 +19,7 @@
     --page:#0d0d0d;--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#898781;
     --grid:#2c2c2a;--axis:#383835;--border:rgba(255,255,255,.10);
     --s1:#3987e5;--s1-soft:#184f95;--ref:#5a5954;--wash:rgba(57,135,229,.14);
+    --seq1:#184f95;--seq2:#3987e5;--seq3:#9cc4f3;
   }
 }
 *{box-sizing:border-box}
@@ -81,11 +83,42 @@ svg text.lab{fill:var(--ink2);font-size:13px}
 svg text.val{fill:var(--ink);font-size:12.5px;font-variant-numeric:tabular-nums}
 svg text.halo{paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round}
 svg text.sm{font-size:11px}
+.steps{list-style:none;padding:0;margin:12px 0 4px;counter-reset:s}
+.steps li{position:relative;padding:2px 0 18px 44px;margin:0;counter-increment:s;font-size:15px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--wash);border:1px solid var(--border);color:var(--ink);font-weight:650;font-size:14px;display:grid;place-items:center}
+.steps li::after{content:"";position:absolute;left:14px;top:34px;bottom:4px;width:1px;background:var(--axis)}
+.steps li:last-child{padding-bottom:4px}
+.steps li:last-child::after{display:none}
+.steps b{display:block;color:var(--ink);font-size:16px;margin-bottom:2px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;margin:14px 0}
+.two>.card{margin:0}
+.mini{font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin:12px 0 4px}
+dl{margin:0}
+dl.spec dt{font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-top:10px}
+dl.spec dd{margin:2px 0 0;color:var(--ink2);font-size:14.5px}
+dl.fields{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 18px;margin:8px 0 12px;font-size:14.5px}
+dl.fields dt{color:var(--ink);font-weight:600;padding:6px 0;border-top:1px solid var(--grid)}
+dl.fields dd{margin:0;color:var(--ink2);padding:6px 0;border-top:1px solid var(--grid)}
+dl.gloss dt{color:var(--ink);font-weight:600;margin-top:10px}
+dl.gloss dd{margin:2px 0 0;color:var(--ink2);font-size:15px;max-width:74ch}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 14px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--axis);border-radius:8px;padding:7px 10px;font-size:13.5px;line-height:1.3;color:var(--ink);background:var(--page)}
+.chip.tree{background:var(--wash);border-color:transparent}
+.chip svg{width:20px;height:18px;flex:none;overflow:visible}
+.op{color:var(--muted);font-size:15px}
+.keys{display:grid;gap:8px;margin:10px 0 8px;font-size:14px;color:var(--ink2)}
+.keys div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;align-items:baseline}
+.keys i{width:12px;height:12px;border-radius:3px;transform:translateY(1px)}
+.keys b{color:var(--ink)}
+h3.sec{margin-top:26px}
 @media (max-width:640px){
   .tiles{grid-template-columns:repeat(2,1fr)}
   .kv{grid-template-columns:1fr}
   header{padding-top:24px}
   .lede{font-size:16px}
+  .two{grid-template-columns:minmax(0,1fr)}
+  dl.fields{grid-template-columns:minmax(0,1fr)}
+  dl.fields dd{border-top:0;padding-top:0}
 }
 </style>
 </head>
@@ -106,6 +139,41 @@ svg text.sm{font-size:11px}
     <details><summary>View as table</summary><div class="tablewrap" id="hero-table"></div></details>
   </div>
 </header>
+
+<section id="data">
+  <p class="part">The data</p>
+  <h2>Every trade on Polymarket’s exchange from late 2022 to March 2026, taken from the public blockchain record</h2>
+  <p id="data-intro"></p>
+  <div class="kv" id="data-kv"></div>
+  <h3 class="sec">Where it comes from</h3>
+  <ol class="steps" id="data-steps"></ol>
+  <div class="card">
+    <h3 id="month-title">Trades per month</h3>
+    <p class="sub" id="month-sub"></p>
+    <div class="chart" id="month-chart"></div>
+    <details><summary>View as table</summary><div class="tablewrap" id="month-table"></div></details>
+  </div>
+  <div class="card">
+    <h3>From the raw record to the two samples the models use</h3>
+    <p class="sub" id="funnel-sub"></p>
+    <div class="two">
+      <div><p class="mini">Part 1 · markets</p><div class="chart" id="funnel-m"></div></div>
+      <div><p class="mini">Part 2 · wallets</p><div class="chart" id="funnel-w"></div></div>
+    </div>
+    <details><summary>View as table</summary><div class="tablewrap" id="funnel-table"></div></details>
+  </div>
+  <h3 class="sec">What one trade record holds</h3>
+  <dl class="fields">
+    <dt>Time</dt><dd>When the trade happened, to the second.</dd>
+    <dt>Market and outcome</dt><dd>Which question, and which side of it (for example “Yes”, or one of two teams).</dd>
+    <dt>Price</dt><dd>Dollars per share, between 0 and 1. The share pays $1 if that outcome wins.</dd>
+    <dt>Size</dt><dd>Number of shares.</dd>
+    <dt>Maker wallet</dt><dd>The address whose resting order was filled.</dd>
+    <dt>Taker wallet</dt><dd>The address that accepted that order, and whether it was buying or selling.</dd>
+    <dt>From the market tables</dt><dd>The question text, the event it belongs to, its scheduled end and which outcome won.</dd>
+  </dl>
+  <p class="note" id="data-note"></p>
+</section>
 
 <section>
   <p class="part">Part 1 · Market accuracy</p>
@@ -134,7 +202,7 @@ svg text.sm{font-size:11px}
 
 <section>
   <p class="part">Part 1 · Is the gap predictable?</p>
-  <h2 id="gap-h2">A 29-feature model does not beat the price out of sample</h2>
+  <h2 id="gap-h2">A model with many more inputs does not beat the price out of sample</h2>
   <p id="gap-text"></p>
   <div class="card">
     <h3>Forecast error relative to the raw price, test period</h3>
@@ -180,11 +248,43 @@ svg text.sm{font-size:11px}
   </div>
 </section>
 
-<section>
-  <p class="part">Methods</p>
-  <h2>How this was validated</h2>
+<section id="method">
+  <p class="part">Method</p>
+  <h2>How the models work: start from the market’s own forecast, learn corrections, test on the future</h2>
+  <p id="m-intro"></p>
+  <div class="two" id="m-setup"></div>
+
+  <div class="card">
+    <h3>Each model sees only what was known at the time</h3>
+    <p class="sub">Shaded: what the model may use. Everything right of the dashed line stays hidden until scoring. Automated tests check this for every row.</p>
+    <p class="mini">Part 1 · one market</p>
+    <div class="chart" id="tl1"></div>
+    <p class="mini">Part 2 · one wallet</p>
+    <div class="chart" id="tl2"></div>
+    <p class="note" id="tl-note"></p>
+  </div>
+
+  <div class="card">
+    <h3>Gradient-boosted trees: many small corrections added to a starting forecast</h3>
+    <div class="flow" id="boost" role="img" aria-label="The model starts from the market price and adds the output of many small decision trees to reach its own probability"></div>
+    <p id="boost-text"></p>
+    <div class="kv" id="boost-kv"></div>
+    <p class="note" id="boost-note"></p>
+  </div>
+
+  <div class="card">
+    <h3>Fit on the past, tune on a held-out slice, score once on the future</h3>
+    <p class="sub" id="split-sub"></p>
+    <div class="chart" id="split-chart"></div>
+    <div class="keys" id="split-keys"></div>
+    <p class="note" id="split-note"></p>
+  </div>
+
+  <h3 class="sec">How to read the scores</h3>
+  <dl class="gloss" id="gloss"></dl>
+  <h3 class="sec">Checks</h3>
   <ul id="methods"></ul>
-  <h3 style="margin-top:18px">Limits</h3>
+  <h3 class="sec">Limits</h3>
   <ul id="limits"></ul>
   <p class="note" id="repo"></p>
 </section>
@@ -367,21 +467,123 @@ function heat(host, topics, mat, ns) {
   txt(svg, "rank correlation", { x: lx + lwid / 2, y: ly + 22, "text-anchor": "middle" });
 }
 
+// ---------------------------------------------------------------- monthly columns
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const monthName = k => `${MONTHS[+k.slice(5) - 1]} ${k.slice(0, 4)}`;
+function monthCols(host, rows) {
+  const W = Math.max(280, host.clientWidth), H = 260;
+  const { svg } = frame(host, H);
+  const m = { l: 40, r: 6, t: 24, b: 28 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const step = 50e6, max = Math.ceil(Math.max(...rows.map(r => r[1])) / step) * step;
+  const y = v => m.t + (1 - v / max) * ph, band = pw / rows.length, bw = Math.max(2, Math.min(16, band - 2));
+  for (let v = 0; v <= max; v += step) {
+    S("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v ? css("--grid") : css("--axis"), "stroke-width": 1 }, svg);
+    txt(svg, v / 1e6 + "M", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" });
+  }
+  txt(svg, "Trades per month", { x: 0, y: 12, class: "lab" });
+  rows.forEach((r, i) => {
+    const cx = m.l + band * (i + .5), h = y(0) - y(r[1]), rad = Math.min(4, bw / 2, h);
+    if (h >= 0.5) S("path", { d: `M${cx - bw / 2},${y(0)}v${-(h - rad)}a${rad},${rad} 0 0 1 ${rad},${-rad}h${bw - 2 * rad}a${rad},${rad} 0 0 1 ${rad},${rad}v${h - rad}z`, fill: css("--s1") }, svg);
+    if (r[0].endsWith("-01")) txt(svg, r[0].slice(0, 4), { x: cx, y: H - m.b + 16, "text-anchor": "middle" });
+    hit(S("rect", { x: cx - band / 2, y: m.t, width: band, height: ph }, svg), [monthName(r[0]), `${num(r[1])} trades`]);
+  });
+}
+
+// ---------------------------------------------------------------- method diagrams
+function timeline(host, o) {
+  const W = Math.max(280, host.clientWidth), small = W < 520, H = 128, y = 66;
+  const { svg } = frame(host, H);
+  const x0 = 6, L = W - 12, X = f => x0 + f * L, s1 = css("--s1"), surf = css("--surface");
+  S("rect", { x: X(0), y: y - 36, width: X(o.cut) - X(0), height: 72, rx: 6, fill: css("--wash") }, svg);
+  S("line", { x1: X(0), x2: X(1), y1: y, y2: y, stroke: css("--axis"), "stroke-width": 2, "stroke-linecap": "round" }, svg);
+  S("line", { x1: X(o.cut), x2: X(o.cut), y1: y - 44, y2: y + 11, stroke: css("--ink2"), "stroke-width": 1, "stroke-dasharray": "4 4" }, svg);
+  txt(svg, small ? o.inS : o.inL, { x: X(0) + 8, y: y - 18, class: "lab" });
+  txt(svg, small ? o.outS : o.outL, { x: X(o.cut) + 8, y: y - 18, class: "lab" });
+  o.marks.forEach(k => {
+    if (k.shape === "sq") S("rect", { x: X(k.f) - 4, y: y - 4, width: 8, height: 8, rx: 1.5, fill: surf, stroke: s1, "stroke-width": 2 }, svg);
+    else if (k.shape === "tick") S("line", { x1: X(k.f), x2: X(k.f), y1: y - 8, y2: y + 8, stroke: css("--ink2"), "stroke-width": 2, "stroke-linecap": "round" }, svg);
+    else if (k.shape === "end") S("circle", { cx: X(k.f) - 6, cy: y, r: 6, fill: css("--ink") }, svg);
+    else S("circle", { cx: X(k.f), cy: y, r: 5, fill: k.open ? surf : s1, stroke: k.open ? s1 : surf, "stroke-width": 2 }, svg);
+  });
+  o.labels.forEach(l => txt(svg, small ? l.s : l.l, { x: l.end ? X(1) : l.start ? X(0) + 8 : X(l.f), y: y + (l.row === 2 ? 46 : 26), "text-anchor": l.end ? "end" : l.start ? "start" : "middle" }));
+}
+function treeIcon() {
+  const g = S("svg", { viewBox: "0 0 24 20", "aria-hidden": "true" });
+  [[12, 3, 6, 10], [12, 3, 18, 10], [6, 10, 3, 17], [6, 10, 9, 17], [18, 10, 15, 17], [18, 10, 21, 17]].forEach(l =>
+    S("line", { x1: l[0], y1: l[1], x2: l[2], y2: l[3], stroke: "currentColor", "stroke-width": 1.5, "stroke-linecap": "round" }, g));
+  [[12, 3], [6, 10], [18, 10]].forEach(c => S("circle", { cx: c[0], cy: c[1], r: 2, fill: "currentColor" }, g));
+  return g;
+}
+function boostFlow(host, rounds) {
+  const el = (cls, s2, icon) => { const e = document.createElement("span"); e.className = cls; if (icon) e.appendChild(treeIcon()); e.append(s2); return e; };
+  host.replaceChildren(el("chip", "Market price"), el("op", "→"), el("chip tree", "tree 1", 1), el("op", "+"), el("chip tree", "tree 2", 1),
+    el("op", "+ … +"), el("chip tree", "tree " + num(rounds), 1), el("op", "→"), el("chip", "Model’s probability"));
+}
+function splitBars(host, rows) {
+  const W = Math.max(280, host.clientWidth), rowH = 64, H = rows.length * rowH;
+  const { svg } = frame(host, H);
+  const fills = ["--seq1", "--seq2", "--seq3"];
+  rows.forEach((r, i) => {
+    const y0 = i * rowH, tot = r.parts.reduce((a, q) => a + q.n, 0);
+    txt(svg, r.label, { x: 0, y: y0 + 14, class: "lab" });
+    let x = 0;
+    r.parts.forEach((q, j) => {
+      const w = q.n / tot * W, last = j === r.parts.length - 1;
+      S("rect", { x: x + (j ? 1 : 0), y: y0 + 22, width: Math.max(1, w - (j ? 1 : 0) - (last ? 0 : 1)), height: 18, rx: 3, fill: css(fills[j]) }, svg);
+      txt(svg, num(q.n), { x: last ? W : x + (j ? 2 : 0), y: y0 + 56, "text-anchor": last ? "end" : "start", class: W < 520 ? "val sm" : "val" });
+      hit(S("rect", { x, y: y0 + 18, width: w, height: 42 }, svg), [`${r.label}: ${q.name}`, `${num(q.n)} ${r.unit} (${pct(q.n / tot)})`, q.tip]);
+      x += w;
+    });
+  });
+}
+
 // ---------------------------------------------------------------- page
 function render(D) {
   const h = D.headline, cal = D.calibration, gap = D.gap, sk = D.skill, sp = D.specialty, c = D.meta.counts;
   const state = { topic: "all", hz: "all", metric: "brier", label: "profitable" };
   const lg = gap.rows.find(r => r.model === "lgbm");
   $("eyebrow").textContent = `Polymarket · ${num(c.markets)} markets · ${D.meta.window[0].slice(0, 4)}–${D.meta.window[1].slice(0, 4)}`;
-  $("lede").textContent = `Across ${num(h.snapshots)} price snapshots, prices are off by ${h.ece_pp.toFixed(1)} percentage points on average, and a 29-feature model ${h.gap_significant ? "improves on them only slightly" : "cannot reliably improve on them"} out of sample. Traders are different: a wallet’s first ten trades pick out a group ${h.skill_lift.toFixed(1)}× as likely to be profitable later.`;
+  $("lede").textContent = `Across ${num(h.snapshots)} price snapshots, prices are off by ${h.ece_pp.toFixed(1)} percentage points on average, and a ${h.gap_features}-feature model ${h.gap_significant ? "improves on them only slightly" : "cannot reliably improve on them"} out of sample. Traders are different: a wallet’s first ten trades pick out a group ${h.skill_lift.toFixed(1)}× as likely to be profitable later.`;
   const tiles = [
     [h.ece_pp.toFixed(1) + " pts", "Average gap between price and outcome frequency", `${num(h.markets)} markets, ${num(h.events)} events`],
-    [sgn(h.gap_rel_pct, 1) + "%", "Change in forecast error from a 29-feature model", h.gap_significant ? "95% interval excludes zero" : "95% interval includes zero: no reliable gain"],
+    [sgn(h.gap_rel_pct, 1) + "%", `Change in forecast error from a ${h.gap_features}-feature model`, h.gap_significant ? "95% interval excludes zero" : "95% interval includes zero: no reliable gain"],
     [h.skill_auc.toFixed(2), "AUC for “profitable later” from the first 10 trades", `${num(h.test_wallets)} wallets that first traded after the split`],
     [pct(h.skill_top_decile), "Of the top-scored tenth turn out profitable", `against ${pct(h.skill_base)} of all test wallets`],
   ];
   $("tiles").replaceChildren(...tiles.map(t => { const d = document.createElement("div"); d.className = "tile"; ["v", "l", "n"].forEach((k, i) => { const e = document.createElement("div"); e.className = k; e.textContent = t[i]; d.appendChild(e); }); return d; }));
   $("hero-sub").textContent = `Each dot groups price snapshots by price level, taken from 30 days to 1 hour before a market’s scheduled end. Whiskers: 95% intervals.`;
+
+  // the data
+  const dd = D.data, pv = dd.provenance, mt = D.method, ex0 = D.skill.exclusions;
+  const fillsM = Math.round(dd.fills / 1e6), lb0 = D.meta.labels;
+  const el = (tag, s2, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; if (s2 != null) e.append(s2); return e; };
+  const kvFill = (host, items) => host.replaceChildren(...items.map(k => { const d = el("div"); d.append(el("b", k[0]), k[1]); return d; }));
+  $("data-intro").textContent = "Polymarket is a prediction market. Traders buy and sell shares that pay $1 if an event happens and nothing if it does not, so a share trading at 70 cents is the market’s way of saying 70%. Every trade settles on a public blockchain, which makes the whole trading record open: who traded with whom, at what price and in what size, across sports, elections, crypto prices and everything else.";
+  kvFill($("data-kv"), [
+    [`${fillsM} million`, `trades, each one buyer matched with one seller, ${dd.first_day} to ${dd.last_day}`],
+    [num(dd.markets), `markets in ${num(dd.events)} events; one game or one election can carry many markets`],
+    [`${(dd.wallets / 1e6).toFixed(2)} million`, "wallets: pseudonymous addresses, never linked to a person here"],
+  ]);
+  const chk = dd.scheduled_end_check, xv = pv.census_vs_trade_api, link = el("a", "open dataset"); link.href = pv.census.url;
+  const step = (title, ...body) => { const li = el("li"); li.append(el("b", title), ...body); return li; };
+  $("data-steps").replaceChildren(
+    step("Trades settle on a public blockchain", "Polymarket’s exchange runs on Polygon. Every matched order leaves a public record there: the two wallets, the outcome token, the number of shares and the price."),
+    step("A research team indexed that record into an open dataset", `${pv.census.authors} turned those records into a trade census (`, link, `, ${pv.census.licence}): ${num(dd.fills)} trades with both counterparties, plus tables of markets, events and winning outcomes. This is the trade record used here; I did not index the chain myself.`),
+    step("Polymarket’s public API provides an independent check", `A separate collection pipeline I built walks Polymarket’s documented API: rate-limited, resumable, with every raw response stored unmodified. It holds ${num(dd.gamma_markets)} markets as of ${pv.gamma_walk.date}. The scheduled end date in the census matches the API’s for ${pct(chk.equals_gamma_end_date, 1)} of the markets in the sample, and in a spot check of one day’s busiest political markets, ${num(xv.matched)} of ${num(xv.census_fills)} census trades matched Polymarket’s own trade feed on both wallets, size and time.`),
+    step("A language model adds the topics", `The census carries only a coarse seven-way category, so Claude Haiku read the titles and questions of ${num(lb0.units)} events and recurring series and gave each one of ${dd.n_topics} topics, and marked whether it resolves on a scheduled date or by an open-ended deadline. Its labels agree with the platform’s coarse category for ${pct(lb0.consistency, 1)} of ${num(lb0.markets_compared)} markets. Human check of a 300-market blind sample: ${lb0.human_validation}${lb0.human_accuracy != null ? ` (accuracy ${pct(lb0.human_accuracy, 1)}, kappa ${lb0.human_kappa.toFixed(2)})` : ""}.`),
+  );
+  const bm = dd.fills_by_month, last3 = bm.slice(-3).reduce((q, r) => q + r[1], 0), testShare = gap.rows_split.test / (gap.rows_split.train + gap.rows_split.val + gap.rows_split.test);
+  $("month-title").textContent = `${pct(last3 / dd.fills)} of all trades happened in the last three months of the data`;
+  $("month-sub").textContent = `Trades per month, ${monthName(bm[0][0])} to ${monthName(bm[bm.length - 1][0])}; the first and last months are partial. Because activity is this recent, a test period of only the final five and a half weeks still holds ${pct(testShare)} of the modelling sample.`;
+  table($("month-table"), ["Month", "Trades"], bm.map(r => [monthName(r[0]), num(r[1])]));
+  const scored = ex0.eligible_train + ex0.eligible_test;
+  const fm = [["Markets in the census", dd.markets], ["Two-outcome markets with a recorded winner", dd.resolved_markets], ["In the price sample", c.markets]];
+  const fw = [["All wallets", ex0.wallets_total], ["Made at least 10 trades", ex0.wallets_with_10_trades], ["Traded 20 or more markets that resolved", ex0.wallets_with_20_resolved_markets_ever], ["Enough later markets to be scored", scored]];
+  const frows = f => f.map((r, i) => ({ label: r[0], v: r[1], dim: i < f.length - 1, text: num(r[1]), tip: [r[0], num(r[1]), `${pct(r[1] / f[0][1], 1)} of the first row`] }));
+  $("funnel-sub").textContent = `A market enters the price sample when, at a fixed time before its scheduled end (30 days, 7 days, 1 day or 1 hour), it is still open, has at least $${num(dd.min_volume_usd)} traded and a recent trade; those markets give ${num(c.snapshots)} price snapshots. A wallet can be scored only if, after its tenth trade, it goes on to enter at least ${mt.skill.min_later_markets} markets that resolve.`;
+  table($("funnel-table"), ["Step", "Count"], [...fm, ...fw].map(r => [r[0], num(r[1])]));
+  $("data-note").textContent = `What the record lacks: there are no quotes or order books, so “price” on this page means the last trade; fees are not recorded, so profits are before fees; and after ${dd.last_day} only election markets were collected, so the analysis stops there. Wallets are public pseudonymous addresses. Nothing in this project links a wallet to a person, and the page shows aggregates only.`;
+  function drawData() { monthCols($("month-chart"), bm); barsH($("funnel-m"), frows(fm), { valW: 76 }); barsH($("funnel-w"), frows(fw), { valW: 84 }); }
 
   const a = cal.summary["all|all"];
   $("p1-text").textContent = `Overall the fit of outcome on price has slope ${a.slope.toFixed(2)} (1 is perfect; above 1 means favourites win a little more often than priced) and a small negative tilt against the first-listed “Yes” side. On open-ended “will it happen by…” questions the tilt is ${sgn(cal.by_resolution.deadline.intercept, 2)} (in log-odds), against ${sgn(cal.by_resolution.scheduled.intercept, 2)} for scheduled events: “Yes” is a little overpriced where nothing has to happen.`;
@@ -414,7 +616,7 @@ function render(D) {
   }
 
   // gap
-  $("gap-h2").textContent = h.gap_significant ? "A 29-feature model beats the price out of sample, by a little" : "A 29-feature model does not beat the price out of sample";
+  $("gap-h2").textContent = h.gap_significant ? `A ${h.gap_features}-feature model beats the price out of sample, by a little` : `A ${h.gap_features}-feature model does not beat the price out of sample`;
   $("gap-text").textContent = `Target: the outcome. Baselines: the raw price, and the price recalibrated by topic on training data. Challengers: logistic regression and LightGBM on features known at the snapshot (volume, trader concentration, recent drift and volatility, market age, topic). The last row adds the net position of wallets the Part 2 model scores highly. Trained on markets closing before ${D.meta.split}, scored once on ${num(gap.n)} later snapshots.`;
   $("gap-sub").textContent = `Brier score of each model minus the raw price’s (${gap.price_brier.toFixed(4)}). Dots left of zero are better than the price. Bars are 95% intervals from resampling ${num(gap.n_events)} events.`;
   const grow = gap.rows.map(r => ({ label: r.label, v: r.brier.est, lo: r.brier.lo, hi: r.brier.hi,
@@ -452,15 +654,70 @@ function render(D) {
     table($("heat-table"), ["Topic", ...sp.topics.map(t => t.label)], sp.topics.map((t, i) => [t.label, ...sp.matrix[i].map(v => v == null ? "–" : v.toFixed(2))]));
   }
 
-  // methods
-  const lb = D.meta.labels, li = (host, items) => host.replaceChildren(...items.map(s => { const e = document.createElement("li"); e.textContent = s; return e; }));
+  // method
+  const lb = D.meta.labels, li = (host, items) => host.replaceChildren(...items.map(s2 => el("li", s2)));
+  const gp = mt.gap, sp2 = mt.skill, adj = gp.adjustment, prof = sk.labels.profitable, rs = gap.rows_split;
+  $("m-intro").textContent = `Both parts are the same kind of problem: predict a yes-or-no outcome from information available beforehand, and ask whether a model does better than a simple baseline. Each part climbs the same ladder: a baseline that needs no model, a logistic regression, then gradient-boosted trees (LightGBM). If the flexible model cannot beat the baseline on data it has never seen, the extra complexity is earning nothing. In Part 1 ${h.gap_significant ? "it earns a little" : "that is what happens"}; in Part 2 the trees lift AUC from ${prof.models.heuristic.roc_auc.toFixed(2)} for the simplest rule to ${prof.models.lgbm.roc_auc.toFixed(2)}.`;
+  const spec = (title, q, rows) => { const d = el("div", null, "card"), dl = el("dl", null, "spec"); d.append(el("p", title, "mini"), el("h3", q)); rows.forEach(r => dl.append(el("dt", r[0]), el("dd", r[1]))); d.append(dl); return d; };
+  $("m-setup").replaceChildren(
+    spec("Part 1 · market accuracy", "Is the price wrong in a way a model can predict?", [
+      ["One row", `A price snapshot: one market at a fixed time before its scheduled end (${num(c.snapshots)} rows)`],
+      ["Inputs", `${gp.n_features} features known at the snapshot: the price itself, volume, how many wallets trade and how concentrated they are, recent drift and volatility, market age, topic and question type`],
+      ["Predicts", "Whether the market resolves in favour of its first-listed outcome"],
+      ["Baseline to beat", "The price, used directly as the probability"],
+      ["Models", "Price recalibrated by topic → logistic regression → LightGBM → LightGBM plus who is trading"],
+      ["Main score", "Brier score minus the price’s, on the test period"]]),
+    spec("Part 2 · trader skill", "Which new wallets will go on to do well?", [
+      ["One row", `A wallet, described by its first ${sp2.K} trades (${num(scored)} wallets)`],
+      ["Inputs", `${sp2.n_features} features of those trades: bet sizes, prices paid, timing, share of resting orders, topic mix, early profit`],
+      ["Predicts", "Whether the wallet is profitable on the markets it enters later (and, separately, whether it lands in the top fifth by return)"],
+      ["Baseline to beat", "The base rate, and profit on the first ten trades alone"],
+      ["Models", "Logistic regression → LightGBM"],
+      ["Main score", "AUC and the hit rate in the top-scored tenth, on wallets that first traded after the split"]]));
+  $("tl-note").textContent = `One market gives up to four snapshots, and the horizon is itself a feature. For a wallet, the ${sp2.lag_hours}-hour wait after the tenth trade keeps the markets used for the label apart from the ones used for the inputs.`;
+  $("boost-text").textContent = `A tree is a short series of yes-or-no questions about one row (is the last price far from the 24-hour average? is this an open-ended deadline question? do a few wallets hold most of the volume?) that ends in a small adjustment. Trees are added one at a time, each fitted to the errors the earlier ones leave behind, and each scaled down (learning rate ${mt.learning_rate}) so that no single tree dominates. In Part 1 the starting forecast is the market price itself, so the model can only add corrections: if the trees find nothing, it hands back the price. ${gp.grid_size} settings were tried on the validation slice, and trees stopped being added when validation error stopped improving: ${gp.params.best_iter_val} trees of at most ${gp.params.num_leaves} leaves, scaled to ${gp.params.rounds} when refitted on all the data before the test period.`;
+  kvFill($("boost-kv"), [
+    [(adj.median_abs * 100).toFixed(1) + " pts", "median distance between the model’s forecast and the price, test period"],
+    [pct(adj.share_within_1pt), "of test snapshots where the model stays within 1 point of the price"],
+    [pct(adj.share_over_5pt), "where it moves the price by more than 5 points"]]);
+  $("boost-note").textContent = `In Part 2 there is no price to start from: the trees start at the base rate and predict the outcome directly from the ${sp2.n_features} early-trade features (${num(sp2.params.profitable.rounds)} trees). Logistic regression is the transparent comparison in both parts: one weight per feature and no interactions.`;
+  const cutW = Math.floor(prof.train_wallets * 0.8);     // scripts/10_skill_model.py: earliest 80% fit, latest 20% validate
+  $("split-sub").textContent = "Width shows each slice’s share of the sample. Settings and the number of trees were chosen on the validation slice; the test slice was scored once, after the metrics had been written down.";
+  const splitRows = [
+    { label: "Part 1 · price snapshots", unit: "snapshots", parts: [{ name: "train", n: rs.train, tip: `Markets closing before ${D.meta.val_start}` }, { name: "validation", n: rs.val, tip: `Markets closing from ${D.meta.val_start} up to ${D.meta.split}` }, { name: "test", n: rs.test, tip: `Markets closing from ${D.meta.split}` }] },
+    { label: "Part 2 · wallets", unit: "wallets", parts: [{ name: "train", n: cutW, tip: "Earliest 80% of wallets that first traded before the split" }, { name: "validation", n: prof.train_wallets - cutW, tip: "Latest 20% of those wallets" }, { name: "test", n: prof.n, tip: `Wallets whose first trade is on or after ${D.meta.split}` }] }];
+  const key = (v, name, s2) => { const d = el("div"), i = el("i"), t = el("span"); i.style.background = `var(${v})`; t.append(el("b", name), s2); d.append(i, t); return d; };
+  $("split-keys").replaceChildren(
+    key("--seq1", "Train. ", `Markets that closed before ${D.meta.val_start}; the earliest 80% of wallets that first traded before the split.`),
+    key("--seq2", "Validation. ", `Markets that closed from ${D.meta.val_start} up to the split; the latest 20% of those wallets. Used to choose settings and when to stop adding trees.`),
+    key("--seq3", "Test. ", `Markets that closed from ${D.meta.split}, using only snapshots taken on or after that date; wallets whose first trade is on or after it.`));
+  $("split-note").textContent = `${num(rs.purged)} snapshots are dropped because their event has markets on both sides of the split date, so no event informs both training and testing.`;
+  const iid = gap.post_hoc.lgbm_minus_price_if_rows_were_independent.brier;
+  const gloss = [
+    ["Brier score", `The squared gap between a forecast and what happened (1 or 0), averaged over forecasts. 0 is perfect; always saying 50% scores 0.25. The price scores ${gap.price_brier.toFixed(4)} on the test period, and a model has to get below that.`],
+    ["Calibration error", "Group forecasts by level (0 to 10%, 10 to 20%, and so on) and compare each group’s average forecast with the share that happened. The calibration error is the average gap, weighted by group size."],
+    ["AUC", "The chance that the model scores a randomly chosen wallet that turned out profitable above one that did not. 0.5 is a coin flip; 1 is a perfect ranking."],
+    ["95% intervals", `Each statistic is recomputed on ${num(mt.n_boot)} resampled versions of the data. Part 1 resamples whole events, because markets in one event move on the same news and are not independent observations; Part 2 resamples wallets.${!h.gap_significant && iid.hi < 0 ? " Treating snapshots as independent would have made the Part 1 model look like a significant improvement." : ""}`],
+    ["SHAP values", "A way to split each prediction into a contribution from each feature. Averaging their sizes shows which features the model leans on. They describe the model, not cause and effect."]];
+  $("gloss").replaceChildren(...gloss.flatMap(g => [el("dt", g[0]), el("dd", g[1])]));
   li($("methods"), [
-    `Data: every Polymarket fill from ${D.meta.window[0]} to ${D.meta.window[1]} (588 million fills, 2.5 million wallets) from a public research census, with both counterparties on each fill.`,
-    `Topics: ${num(lb.units)} series and events labelled by Claude Haiku from question text only, into 12 topics. Agreement with the platform’s own coarse category: ${pct(lb.consistency, 1)} of ${num(lb.markets_compared)} markets. Human check of a 300-market blind sample: ${lb.human_validation}${lb.human_accuracy != null ? ` (accuracy ${pct(lb.human_accuracy, 1)}, kappa ${lb.human_kappa.toFixed(2)})` : ""}.`,
-    `One time split, fixed before modelling: train on markets closing before ${D.meta.split}, test on everything after (${num(gap.rows_split.test)} snapshots). Tuning used a validation fold inside the training period. Test wallets first traded after the split.`,
-    "Every interval resamples whole events, because markets inside an event share news. Yes and No tokens are folded into one outcome per market.",
-    "Primary metrics were written down before any test result was computed. Automated tests check that every feature timestamp precedes its label window and that no market, event or wallet sits on both sides of the split.",
+    "The split date, the metrics and the main comparison were written down before any test result was computed (reports/decisions.md in the repository).",
+    "Automated tests check that every feature’s timestamp precedes its label window and that no market, event or wallet sits on both sides of the split.",
+    "Changes made after seeing a result are logged and labelled as such, including the realistic entry price in the trading-rule check.",
+    "Two full rebuilds from the raw trade record gave the same results.",
   ]);
+  function drawMethod() {
+    timeline($("tl1"), { cut: .58, inL: "Model inputs: every trade before the snapshot", inS: "Inputs: trades so far", outL: "Hidden from the model", outS: "Hidden",
+      marks: [{ f: .22, open: 1 }, { f: .40, open: 1 }, { f: .58 }, { f: .72, open: 1 }, { f: .86, shape: "tick" }, { f: 1, shape: "end" }],
+      labels: [{ f: .22, l: "30 days", s: "30d" }, { f: .40, l: "7 days", s: "7d" }, { f: .58, l: "1 day", s: "1d" }, { f: .72, l: "1 hour", s: "1h" }, { f: .86, l: "scheduled end", s: "end" },
+        { start: 1, row: 2, l: "price snapshots, labelled by time left before the scheduled end", s: "snapshots, by time left" }, { end: 1, row: 2, l: "outcome: 1 or 0", s: "outcome" }] });
+    const tr = [.04, .07, .12, .15, .21, .24, .29, .33, .36, .40].slice(0, 10), later = [.59, .63, .66, .70, .74, .77, .81, .85, .88, .92, .96];
+    timeline($("tl2"), { cut: .52, inL: `Model inputs: the first ${sp2.K} trades`, inS: `Inputs: first ${sp2.K} trades`, outL: "Outcome to predict: profit on later markets", outS: "Later markets",
+      marks: [...tr.map(f => ({ f })), ...later.map(f => ({ f, shape: "sq" }))],
+      labels: [{ f: .22, l: `trades 1 to ${sp2.K}`, s: `trades 1 to ${sp2.K}` }, { f: .46, l: `wait ${sp2.lag_hours} hours`, s: `+${sp2.lag_hours}h` }, { f: .77, l: `${sp2.min_later_markets} or more markets, entered after the cutoff and resolved`, s: `${sp2.min_later_markets}+ resolved` }] });
+    boostFlow($("boost"), gp.params.rounds);
+    splitBars($("split-chart"), splitRows);
+  }
   li($("limits"), [
     "A wallet is not a person. Likely market makers are flagged by two-sided resting orders and reported separately.",
     "Prices are last trades, not quotes; profits are before fees. The trading-rule check shows how much that matters.",
@@ -470,9 +727,9 @@ function render(D) {
   const repo = $("repo");
   if (D.meta.repo_url) { const l = document.createElement("a"); l.href = D.meta.repo_url; l.textContent = "Code, tests and the full results memo are in the repository"; repo.replaceChildren(l, "."); }
   else repo.textContent = "Code, tests and the full results memo are in the project repository (README.md and reports/results_memo.md).";
-  $("foot").textContent = `Jay Jing · built ${D.meta.generated} · every number on this page is computed from outputs/ in the repository · topic labels and development assisted by Claude.`;
+  $("foot").textContent = `Jay Jing · built ${D.meta.generated} · every number on this page comes from outputs/ in the repository · topic labels and development assisted by Claude.`;
 
-  const drawAll = () => { drawHero(); drawCal(); drawBrier(); forest($("gap-chart"), grow); drawSkill(); drawHeat(); };
+  const drawAll = () => { drawHero(); drawData(); drawCal(); drawBrier(); forest($("gap-chart"), grow); drawSkill(); drawHeat(); drawMethod(); };
   table($("gap-table"), ["Model", "Brier − price", "95% interval", "Log loss − price", "95% interval"], gap.rows.map(r => [r.label, sgn(r.brier.est, 5), `${sgn(r.brier.lo, 5)} to ${sgn(r.brier.hi, 5)}`, sgn(r.logloss.est, 5), `${sgn(r.logloss.lo, 5)} to ${sgn(r.logloss.hi, 5)}`]));
   calTable($("hero-table"), cal.curves["all|all"]);
   $("f-topic").addEventListener("change", e => { state.topic = e.target.value; drawCal(); drawBrier(); });

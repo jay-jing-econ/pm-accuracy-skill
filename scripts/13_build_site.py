@@ -17,7 +17,9 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from pmskill import config as C  # noqa: E402
-from pmskill.labeling import PRETTY  # noqa: E402
+from pmskill.features import CAT_COLS, FEATURES, NUM_COLS  # noqa: E402
+from pmskill.labeling import CATEGORIES, PRETTY  # noqa: E402
+from pmskill.lgb import LGB_BASE  # noqa: E402
 
 O = C.OUTPUTS
 FIG = C.ROOT / "docs" / "figures"
@@ -41,7 +43,7 @@ FEATURE_LABELS = {
 }
 FEATURE_LABELS.update({f"share_{k}": f"Share of bets in {v}" for k, v in PRETTY.items()})
 MODEL_LABELS = {"recal": "Price, recalibrated by topic", "logit": "Logistic regression",
-                "lgbm": "LightGBM (29 features)", "lgbm_who": "LightGBM + who is trading"}
+                "lgbm": f"LightGBM ({len(FEATURES)} features)", "lgbm_who": "LightGBM + who is trading"}
 HZ_LABELS = {"all": "All horizons", "30d": "30 days before end", "7d": "7 days before end",
              "1d": "1 day before end", "1h": "1 hour before end"}
 
@@ -92,6 +94,7 @@ def build() -> dict:
     mat = pd.read_csv(O / "specialty_matrix.csv")
     shr = pd.read_csv(O / "specialty_shrinkage.csv")
     fl = pd.read_csv(O / "favourite_longshot.csv")
+    inv = jload("data_inventory.json")
 
     cats = [c for c in ["all"] + list(PRETTY) if c in set(summ["category"])]
     cal = {"topics": [{"key": c, "label": "All topics" if c == "all" else PRETTY[c]} for c in cats],
@@ -177,6 +180,26 @@ def build() -> dict:
             "diag_mean": float(np.nanmean(diag)), "offdiag_mean": float(np.nanmean(off)),
             "shrinkage": shr.replace([np.inf, -np.inf], np.nan).to_dict("records"), "home": home}
 
+    # the data section: what the source holds and how the two samples are cut from it
+    data = {k: inv[k] for k in ["fills", "first_day", "last_day", "wallets", "markets", "events", "series",
+                                "fills_by_year", "fills_by_month", "gamma_markets", "scheduled_end_check",
+                                "provenance"]}
+    data["resolved_markets"] = inv["markets_by_resolution"]["resolved"]
+    data["min_volume_usd"] = C.MIN_VOLUME_USD
+    data["n_topics"] = len([c for c in CATEGORIES if c != "other"])
+
+    # the method section: settings and sizes of the two models
+    method = {
+        "gap": {"n_features": len(FEATURES), "n_numeric": len(NUM_COLS), "n_categorical": len(CAT_COLS),
+                "params": gap["lgbm_params"], "grid_size": int(len(pd.read_csv(O / "gap_model_tuning.csv"))),
+                "adjustment": gap["model_adjustment"]},
+        "skill": {"n_features": int(len(pd.read_csv(O / "skill_model_shap_profitable.csv"))),
+                  "params": {lb: k10[lb]["lgbm_params"] for lb in ["profitable", "top_quintile"]},
+                  "K": C.SKILL_K_MAIN, "lag_hours": C.SKILL_CUTOFF_LAG / 3600,
+                  "min_later_markets": C.SKILL_MIN_LATER_MARKETS},
+        "learning_rate": LGB_BASE["learning_rate"], "n_boot": C.N_BOOT,
+    }
+
     lg = next(r for r in gapd["rows"] if r["model"] == "lgbm")
     prof = sk["labels"]["profitable"]
     a_all = cal["summary"]["all|all"]
@@ -185,6 +208,7 @@ def build() -> dict:
         "snapshots": counts["snapshots"], "markets": counts["markets"], "events": counts["events"],
         "gap_brier": lg["brier"], "gap_rel_pct": lg["brier"]["est"] / gapd["price_brier"] * 100,
         "gap_significant": bool(lg["brier"]["hi"] < 0 and lg["logloss"]["hi"] < 0),
+        "gap_features": len(FEATURES),
         "skill_auc": prof["models"]["lgbm"]["roc_auc"], "skill_auc_ci": prof["models"]["lgbm"]["roc_auc_ci"],
         "skill_top_decile": prof["models"]["lgbm"]["precision_top_decile"], "skill_base": prof["base_rate"],
         "skill_lift": prof["models"]["lgbm"]["lift_top_decile"],
@@ -197,7 +221,8 @@ def build() -> dict:
                             "markets_compared": lab["markets_compared"], "human_validation": val["status"],
                             "human_n": val["n_labelled"], "human_accuracy": val.get("accuracy"),
                             "human_kappa": val.get("cohens_kappa")}},
-        "headline": head, "calibration": cal, "gap": gapd, "skill": sk, "specialty": spec,
+        "headline": head, "data": data, "method": method,
+        "calibration": cal, "gap": gapd, "skill": sk, "specialty": spec,
     })
 
 

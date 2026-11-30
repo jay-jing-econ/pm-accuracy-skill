@@ -1,0 +1,225 @@
+{
+  "fills": 588287492,
+  "first_day": "2022-11-21",
+  "last_day": "2026-03-29",
+  "wallets": 2480104,
+  "fills_by_year": {
+    "2022": 1739,
+    "2023": 193491,
+    "2024": 31225307,
+    "2025": 142467376,
+    "2026": 414399579
+  },
+  "fills_by_month": [
+    [
+      "2022-11",
+      73
+    ],
+    [
+      "2022-12",
+      1666
+    ],
+    [
+      "2023-01",
+      3812
+    ],
+    [
+      "2023-02",
+      7128
+    ],
+    [
+      "2023-03",
+      24576
+    ],
+    [
+      "2023-04",
+      9419
+    ],
+    [
+      "2023-05",
+      12502
+    ],
+    [
+      "2023-06",
+      16157
+    ],
+    [
+      "2023-07",
+      13505
+    ],
+    [
+      "2023-08",
+      22880
+    ],
+    [
+      "2023-09",
+      12024
+    ],
+    [
+      "2023-10",
+      24733
+    ],
+    [
+      "2023-11",
+      24697
+    ],
+    [
+      "2023-12",
+      22058
+    ],
+    [
+      "2024-01",
+      69040
+    ],
+    [
+      "2024-02",
+      69220
+    ],
+    [
+      "2024-03",
+      75218
+    ],
+    [
+      "2024-04",
+      57801
+    ],
+    [
+      "2024-05",
+      155840
+    ],
+    [
+      "2024-06",
+      360061
+    ],
+    [
+      "2024-07",
+      979797
+    ],
+    [
+      "2024-08",
+      1587540
+    ],
+    [
+      "2024-09",
+      1874075
+    ],
+    [
+      "2024-10",
+      6885430
+    ],
+    [
+      "2024-11",
+      7710776
+    ],
+    [
+      "2024-12",
+      11400509
+    ],
+    [
+      "2025-01",
+      7214191
+    ],
+    [
+      "2025-02",
+      4648587
+    ],
+    [
+      "2025-03",
+      4622748
+    ],
+    [
+      "2025-04",
+      4268840
+    ],
+    [
+      "2025-05",
+      5047433
+    ],
+    [
+      "2025-06",
+      5221793
+    ],
+    [
+      "2025-07",
+      6219806
+    ],
+    [
+      "2025-08",
+      6586634
+    ],
+    [
+      "2025-09",
+      7362004
+    ],
+    [
+      "2025-10",
+      16716775
+    ],
+    [
+      "2025-11",
+      26782388
+    ],
+    [
+      "2025-12",
+      47776177
+    ],
+    [
+      "2026-01",
+      84695092
+    ],
+    [
+      "2026-02",
+      137400413
+    ],
+    [
+      "2026-03",
+      192304074
+    ]
+  ],
+  "markets": 729133,
+  "events": 316429,
+  "events_in_series": 293277,
+  "series": 1237,
+  "tokens": 1458223,
+  "markets_by_resolution": {
+    "resolved": 667794,
+    "unresolved": 61213,
+    "void": 18
+  },
+  "fills_two_outcome": 588258938,
+  "markets_traded_two_outcome": 614883,
+  "fee_flag_markets": 111257,
+  "closed_before_scheduled_end_share": 0.2009319900283392,
+  "scheduled_life_hours_q25_q50_q75_q90": [
+    23.935,
+    31.977691241900125,
+    182.904806355834,
+    433.5900284363826
+  ],
+  "gamma_markets": 3215031,
+  "gamma_joined_to_census": 728490,
+  "scheduled_end_check": {
+    "sample_markets": 165980,
+    "equals_gamma_end_date": 0.9944692131582118,
+    "within_a_minute_of_realised_close": 0.034630678394987346,
+    "equals_realised_close": 6.0248222677431016e-05
+  },
+  "provenance": {
+    "census": {
+      "authors": "Akey, Gr\u00e9goire, Harvie and Martineau (2026)",
+      "url": "https://huggingface.co/datasets/vgregoire/polymarket-users",
+      "licence": "CC-BY 4.0",
+      "built_from": "OrderFilled events of the Polymarket exchange contracts on the Polygon blockchain"
+    },
+    "gamma_walk": {
+      "api": "Polymarket Gamma API, /events/keyset",
+      "date": "2026-09-08"
+    },
+    "census_vs_trade_api": {
+      "census_fills": 85930,
+      "matched": 85852,
+      "matched_on": "maker, taker, size and time",
+      "note": "from the collection pipeline's validation log of 2026-09-30; not recomputed here"
+    }
+  }
+}

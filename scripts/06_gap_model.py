@@ -133,6 +133,13 @@ def main() -> None:
             k: M.ClusterBoot(np.arange(len(te))).mean_ci(f(preds["lgbm"], y_te) - f(preds["price"], y_te))
             for k, f in [("brier", M.brier_i), ("logloss", M.logloss_i)]},
     }
+    # how far the final model moves the price on the test period (descriptive, for the methods text)
+    move = np.abs(np.asarray(preds["lgbm"], dtype=float) - np.asarray(preds["price"], dtype=float))
+    res["model_adjustment"] = {
+        "n": int(len(move)), "median_abs": float(np.median(move)), "mean_abs": float(move.mean()),
+        "p90_abs": float(np.quantile(move, 0.9)), "share_within_1pt": float((move < 0.01).mean()),
+        "share_within_2pt": float((move < 0.02).mean()), "share_over_5pt": float((move > 0.05).mean()),
+    }
     (C.OUTPUTS / "gap_model_test.json").write_text(json.dumps(res, indent=2, default=float))
 
     # --- predictions for the capstone; recalibration vintages for Part 2
